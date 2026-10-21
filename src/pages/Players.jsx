@@ -45,8 +45,8 @@ export default function Players() {
                   <InfoButton p={p} />
                 </div>
                 <div className="b">
-                  {[matchup(p), p.pos].filter(Boolean).join(' · ')}
-                  {b ? ` · best ${b.line}+ ${STATS[b.stat].label}` : ' · nothing at 60%+'}
+                  {[matchup(p), p.pos, p.injury && p.injury !== 'Active' ? p.injury : null].filter(Boolean).join(' · ')}
+                  {p.log.length === 0 ? ' · no NBA games yet' : b ? ` · best ${b.line}+ ${STATS[b.stat].label}` : ' · nothing at 60%+'}
                 </div>
               </div>
               <div className="v disp num">{b ? pct(b.l10.r) : '–'}</div>

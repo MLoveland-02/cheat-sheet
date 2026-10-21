@@ -11,7 +11,7 @@ export default function Tonight() {
   const [rel, setRel] = useState('all')
   const [role, setRole] = useState('all')
   const [open, setOpen] = useState(false)
-  const total = DATA.players[0].log.length
+  const total = Math.max(...DATA.players.map((p) => p.log.length))
 
   const counts = Object.fromEntries(TIERS.map((t) => [t, allProps(t, stat, span, rel, role).length]))
   const list = allProps(tier, stat, span, rel, role)

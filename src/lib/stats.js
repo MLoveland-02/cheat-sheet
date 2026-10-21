@@ -111,6 +111,7 @@ function computeProps(threshold, statFilter, span, rel, role) {
   const keys = statFilter === 'all' ? STAT_KEYS : [statFilter]
   const out = []
   for (const p of DATA.players) {
+    if (!onSlate(p) || p.injury === 'Out') continue // Tonight is for players with a game tonight
     if (role === 'bench' && !isBench(p)) continue
     for (const s of keys) {
       const l = bestLine(p, s, threshold, span, rel)
@@ -125,6 +126,7 @@ export function streakProps(minRun = 5, statFilter = 'all', rel = 'all', role = 
   const keys = statFilter === 'all' ? STAT_KEYS : [statFilter]
   const out = []
   for (const p of DATA.players) {
+    if (p.injury === 'Out') continue
     if (role === 'bench' && !isBench(p)) continue
     for (const s of keys) {
       const lines = [...relevantLines(p, s, rel)].reverse()
@@ -162,7 +164,14 @@ export function tierOf(r, n) {
 export const pct = (r) => Math.round(r * 100)
 // A run as long as the data we hold may be longer in reality, so mark it with a plus.
 export const runLabel = (l) => (l.run >= l.vals.length ? `${l.run}+` : String(l.run))
-export const matchup = (p) => (p.home ? `${p.team} vs ${p.opp}` : `${p.team} @ ${p.opp}`)
+// Does the player's next game fall on the slate shown on Tonight? (Sample data has no schedule: everyone plays.)
+export const onSlate = (p) => (p.next ? p.next.date === DATA.slateDate : true)
+export const weekday = (d) => new Date(`${d}T12:00:00`).toLocaleDateString([], { weekday: 'short' })
+export const matchup = (p) => {
+  if (!p.opp) return p.team
+  const base = p.home ? `${p.team} vs ${p.opp}` : `${p.team} @ ${p.opp}`
+  return p.next && p.next.date !== DATA.slateDate ? `${base} · ${weekday(p.next.date)}` : base
+}
 // Full name when we have it; two players sharing the same short name (J. Smith) are shown in full everywhere.
 const shortCount = new Map()
 for (const p of DATA.players) shortCount.set(p.name, (shortCount.get(p.name) || 0) + 1)

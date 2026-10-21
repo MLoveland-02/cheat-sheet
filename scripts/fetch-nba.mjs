@@ -11,7 +11,7 @@
 //
 // Note: NBA's own feeds block cloud servers; ESPN's do not, so this also runs on GitHub Actions.
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
-import { parseScoreboard, parseRoster, parseGamelog, parseBoxscore, parseStarters, shortName, etDate, etTime } from './lib/espn.mjs'
+import { parseScoreboard, parseTeams, parseRoster, parseGamelog, parseBoxscore, parseStarters, shortName, etDate, etTime } from './lib/espn.mjs'
 import { SITE, WEB, fetchJson, pool as runPool } from './lib/http.mjs'
 import { flagGame, worthChecking } from './lib/freaks.mjs'
 
@@ -20,9 +20,9 @@ const CACHE = new URL('../.cache/', import.meta.url)
 const OUT = new URL('../src/data/live.json', import.meta.url)
 mkdirSync(CACHE, { recursive: true })
 
-const MIN_GAMES = 10 // need at least this many games on record
-const MIN_MINUTES = 12 // average over the last 10 games. Low on purpose: bench players matter.
+const SHORT_LOG_MINUTES = 12 // players below this (average of last 10 games) keep a shorter log, to keep live.json small
 const MAX_LOG = 120 // most recent games kept per player
+const SHORT_LOG = 60
 const CONCURRENCY = 6
 const RESULTS = new URL('../src/data/results.json', import.meta.url)
 const FREAKS = new URL('../src/data/freaks.json', import.meta.url)
@@ -220,71 +220,74 @@ for (let add = 0; add <= 8; add++) {
 }
 console.log(`  next game known for ${Object.keys(upcoming).length} teams`)
 
-const teamInfo = new Map() // team id -> { tri, gameId, home, opp }
-const games = slate.map((g) => {
-  teamInfo.set(g.home.id, { tri: g.home.tri, gameId: g.id, home: true, opp: g.away.tri })
-  teamInfo.set(g.away.id, { tri: g.away.tri, gameId: g.id, home: false, opp: g.home.tri })
-  return { id: g.id, away: g.away.tri, home: g.home.tri, time: `${etTime(g.date)} ET`, start: g.date }
-})
+const games = slate.map((g) => ({ id: g.id, away: g.away.tri, home: g.home.tri, time: `${etTime(g.date)} ET`, start: g.date }))
 
-// ---- 2. Rosters -------------------------------------------------------------
-console.log('Rosters')
-const teamIds = [...teamInfo.keys()]
-const rosters = await pool(teamIds, (tid) => cached(`roster-${tid}.json`, async () => parseRoster(await fetchJson(`${SITE}/teams/${tid}/roster`))))
-const candidates = []
-teamIds.forEach((tid, i) => {
-  for (const a of rosters[i]) {
-    if (a.years === 0) continue // rookies have no NBA history yet
-    if (a.injury === 'Out') continue // not playing tonight
-    candidates.push({ ...a, teamId: tid })
+// A team's next game: tonight's slate first, then the lookahead.
+function nextGameFor(tri) {
+  const g = slate.find((x) => x.home.tri === tri || x.away.tri === tri)
+  if (g) {
+    const home = g.home.tri === tri
+    return { id: g.id, date: slateDate, opp: home ? g.away.tri : g.home.tri, home, time: `${etTime(g.date)} ET`, start: g.date }
   }
+  return upcoming[tri] || null
+}
+
+// ---- 2. Rosters: every team, every player -----------------------------------------
+console.log('Rosters')
+const teams = parseTeams(await cached('teams.json', async () => fetchJson(`${SITE}/teams`)))
+const rosters = await pool(teams, (t) => cached(`roster-${t.id}.json`, async () => parseRoster(await fetchJson(`${SITE}/teams/${t.id}/roster`))))
+const candidates = []
+teams.forEach((t, i) => {
+  for (const a of rosters[i]) candidates.push({ ...a, tri: t.tri })
 })
-console.log(`  ${candidates.length} candidates on ${teamIds.length} teams`)
+console.log(`  ${candidates.length} players on ${teams.length} teams`)
 
 // ---- 3. Game logs -----------------------------------------------------------
-console.log('Game logs (this takes a minute or two)')
-let failed = 0
+console.log('Game logs (this takes a few minutes)')
+let bothFailed = 0
 const logs = await pool(candidates, async (a) => {
-  try {
-    const prev = await cached(`log-${a.id}-${PREV}.json`, async () => parseGamelog(await fetchJson(`${WEB}/athletes/${a.id}/gamelog?season=${PREV}`)))
-    const recent = prev.slice(-10)
-    const prevAvg = recent.length ? recent.reduce((s, r) => s + r.min, 0) / recent.length : 0
-    if (prevAvg < MIN_MINUTES - 6) return prev // clearly a bench player, skip the second request
-    const curr = await cached(`log-${a.id}-${CURR}.json`, async () => parseGamelog(await fetchJson(`${WEB}/athletes/${a.id}/gamelog?season=${CURR}`)))
-    return [...prev, ...curr]
-  } catch (e) {
-    failed++
-    console.warn(`  skipped ${a.name}: ${e.message}`)
-    return []
+  const one = async (season) => {
+    try {
+      return await cached(`log-${a.id}-${season}.json`, async () => parseGamelog(await fetchJson(`${WEB}/athletes/${a.id}/gamelog?season=${season}`)))
+    } catch {
+      return null // a missing season is normal (rookies, injuries)
+    }
   }
+  const prev = await one(PREV)
+  const curr = await one(CURR)
+  if (prev === null && curr === null) {
+    bothFailed++
+    console.warn(`  no log for ${a.name}`)
+  }
+  return [...(prev || []), ...(curr || [])]
 })
-if (failed > candidates.length * 0.2) throw new Error(`${failed} of ${candidates.length} game logs failed. ESPN may be blocking this network.`)
+if (bothFailed > candidates.length * 0.2) throw new Error(`${bothFailed} of ${candidates.length} game logs failed. ESPN may be blocking this network.`)
 
 // ---- 4. Build the file --------------------------------------------------------
 const dayMs = 86400000
 const players = []
 candidates.forEach((a, i) => {
   const rows = logs[i].sort((x, y) => x.date.localeCompare(y.date))
-  if (rows.length < MIN_GAMES) return
   const last10 = rows.slice(-10)
-  const avgMin = last10.reduce((s, r) => s + r.min, 0) / last10.length
-  if (avgMin < MIN_MINUTES) return
-  const t = teamInfo.get(a.teamId)
-  const gap = Math.round((Date.parse(slateDate) - Date.parse(rows[rows.length - 1].date)) / dayMs)
+  const avgMin = last10.length ? last10.reduce((sum, r) => sum + r.min, 0) / last10.length : null
+  const next = nextGameFor(a.tri)
+  const gap = rows.length ? Math.round((Date.parse(next?.date || slateDate) - Date.parse(rows[rows.length - 1].date)) / dayMs) : null
   players.push({
     id: a.id,
     name: shortName(a.name),
     full: a.name,
-    team: t.tri,
+    team: a.tri,
     pos: a.pos,
     photo: a.photo,
-    gameId: t.gameId,
-    home: t.home,
-    opp: t.opp,
-    minutes: Math.round(avgMin * 10) / 10,
-    restDays: gap > 7 ? null : Math.max(0, gap - 1), // null early in the season, when the last game was months ago
+    years: a.years,
+    gameId: next?.id || null,
+    home: next ? next.home : null,
+    opp: next?.opp || null,
+    next,
+    minutes: avgMin == null ? null : Math.round(avgMin * 10) / 10,
+    restDays: gap == null || gap > 7 ? null : Math.max(0, gap - 1), // null early in the season, when the last game was months ago
     injury: a.injury,
-    log: rows.slice(-MAX_LOG),
+    log: rows.slice(-(avgMin != null && avgMin < SHORT_LOG_MINUTES ? SHORT_LOG : MAX_LOG)),
   })
 })
 players.sort((a, b) => a.name.localeCompare(b.name))

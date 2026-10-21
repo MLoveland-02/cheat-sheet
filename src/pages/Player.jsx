@@ -89,7 +89,7 @@ export default function Player({ id, stat }) {
       </div>
 
       {lines.length === 0 ? (
-        <p className="empty">{p.name} rarely records this stat, so there are no lines worth listing.</p>
+        <p className="empty">{p.log.length === 0 ? `${p.name} has no NBA games on record yet, so there is nothing to show.` : `${p.name} rarely records this stat, so there are no lines worth listing.`}</p>
       ) : (
       <>
       <div className="l-grid l-head" role="row">
