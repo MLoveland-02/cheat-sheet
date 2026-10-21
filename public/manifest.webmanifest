@@ -1,6 +1,6 @@
 {
-  "name": "What a Lander",
-  "short_name": "What a Lander",
+  "name": "Lander",
+  "short_name": "Lander",
   "description": "NBA player prop hit rates, streaks and community notes.",
   "start_url": "/",
   "display": "standalone",

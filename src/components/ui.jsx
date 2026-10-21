@@ -18,8 +18,8 @@ export const Arrow = ({ dir = 'right' }) => (
 )
 
 export const Wordmark = () => (
-  <a className="wordmark" href="#/tonight" aria-label="What a Lander home">
-    What a Lander
+  <a className="wordmark" href="#/tonight" aria-label="Lander home">
+    Lander
   </a>
 )
 
