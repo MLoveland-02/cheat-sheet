@@ -102,15 +102,16 @@ function sortProps(list) {
 }
 
 const propsCache = new Map()
-export function allProps(threshold, statFilter = 'all', span = 10, rel = 'all') {
-  const ck = `${threshold}|${statFilter}|${span}|${rel}`
-  if (!propsCache.has(ck)) propsCache.set(ck, computeProps(threshold, statFilter, span, rel))
+export function allProps(threshold, statFilter = 'all', span = 10, rel = 'all', role = 'all') {
+  const ck = `${threshold}|${statFilter}|${span}|${rel}|${role}`
+  if (!propsCache.has(ck)) propsCache.set(ck, computeProps(threshold, statFilter, span, rel, role))
   return propsCache.get(ck)
 }
-function computeProps(threshold, statFilter, span, rel) {
+function computeProps(threshold, statFilter, span, rel, role) {
   const keys = statFilter === 'all' ? STAT_KEYS : [statFilter]
   const out = []
   for (const p of DATA.players) {
+    if (role === 'bench' && !isBench(p)) continue
     for (const s of keys) {
       const l = bestLine(p, s, threshold, span, rel)
       if (l) out.push({ p, l })
@@ -120,10 +121,11 @@ function computeProps(threshold, statFilter, span, rel) {
 }
 
 // Props on a live run of at least `minRun` games, at the highest line that holds.
-export function streakProps(minRun = 5, statFilter = 'all', rel = 'all') {
+export function streakProps(minRun = 5, statFilter = 'all', rel = 'all', role = 'all') {
   const keys = statFilter === 'all' ? STAT_KEYS : [statFilter]
   const out = []
   for (const p of DATA.players) {
+    if (role === 'bench' && !isBench(p)) continue
     for (const s of keys) {
       const lines = [...relevantLines(p, s, rel)].reverse()
       for (const line of lines) {
@@ -134,6 +136,13 @@ export function streakProps(minRun = 5, statFilter = 'all', rel = 'all') {
   }
   return out.sort((a, b) => b.l.run - a.l.run || b.l.l10.r - a.l.l10.r)
 }
+
+// "Usual bench player": plays under 24 minutes a game over the last 10 games. This is the usual role,
+// not tonight's lineup (starters are not published until close to tip-off).
+export const BENCH_MINUTES = 24
+export const isBench = (p) => p?.minutes != null && p.minutes < BENCH_MINUTES
+export const ROLES = ['all', 'bench']
+export const roleLabel = { all: 'Everyone', bench: 'Usual bench' }
 
 // Colour family for a hit rate. Gold is reserved for a perfect last 10 or better.
 export function tierOf(r, n) {

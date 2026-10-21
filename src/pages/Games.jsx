@@ -1,4 +1,4 @@
-import { Screen, Legal, Avatar, InfoButton } from '../components/ui'
+import { Screen, Legal, Avatar, InfoButton, BenchTag } from '../components/ui'
 import { DATA, STAT_KEYS, STATS, bestLine, tierOf, pct } from '../lib/stats'
 
 function strongest(p) {
@@ -33,7 +33,8 @@ export default function Games() {
                   <div>
                     <div className="a">
                       <a className="stretch" href={`#/player/${p.id}?stat=${b ? b.stat : 'pts'}`}>{p.name}</a>
-                      <InfoButton p={p} />
+                      <BenchTag p={p} />
+                  <InfoButton p={p} />
                     </div>
                     <div className="b">
                       {b ? `${b.line}+ ${STATS[b.stat].label} · ${b.l10.h}/${b.l10.n}` : 'Nothing at 60%+'}

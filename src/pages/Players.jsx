@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Screen, Legal, Avatar, InfoButton } from '../components/ui'
+import { Screen, Legal, Avatar, InfoButton, BenchTag } from '../components/ui'
 import { DATA, STAT_KEYS, STATS, bestLine, tierOf, pct, matchup } from '../lib/stats'
 
 // A player's single strongest prop across all stats, for the list.
@@ -41,6 +41,7 @@ export default function Players() {
               <div>
                 <div className="a">
                   <a className="stretch" href={`#/player/${p.id}?stat=${b ? b.stat : 'pts'}`}>{p.name}</a>
+                  <BenchTag p={p} />
                   <InfoButton p={p} />
                 </div>
                 <div className="b">

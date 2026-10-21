@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { SHOW_IMAGES } from '../lib/config'
-import { STATS, STAT_KEYS, SPANS, RELS, relLabel, spanLabel, spanNote, tierOf, pct, matchup, runLabel, vsOpponent, streaksFor, nextGame, DATA } from '../lib/stats'
+import { STATS, STAT_KEYS, SPANS, RELS, relLabel, spanLabel, spanNote, tierOf, pct, matchup, runLabel, vsOpponent, streaksFor, nextGame, DATA, ROLES, roleLabel, isBench } from '../lib/stats'
 import { useRoute } from '../lib/hooks'
 
 export const Chevron = () => (
@@ -115,6 +115,24 @@ export function RelTabs({ value, onChange }) {
 }
 
 // A single "Filters" bar that opens a bottom sheet holding the extra controls.
+export function RoleTabs({ value, onChange }) {
+  return (
+    <div className="tabs ruled" role="group" aria-label="Player role">
+      <span className="tab-label">Role</span>
+      {ROLES.map((r) => (
+        <button key={r} className="tab" aria-pressed={value === r} onClick={() => onChange(r)}>
+          {roleLabel[r]}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+// Small pill for players who usually come off the bench.
+export function BenchTag({ p }) {
+  return isBench(p) ? <span className="bench-tag" title="Usually plays under 24 minutes a game">Bench</span> : null
+}
+
 export function Sheet({ title, onClose, actions, children }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose()
@@ -233,6 +251,7 @@ export function PropRow({ p, l, mode = 'rate', span = 10 }) {
         <div className="who-t">
           <div className="name">
             <a className="stretch" href={`#/player/${p.id}?stat=${l.stat}`}>{p.name}</a>
+            <BenchTag p={p} />
             <InfoButton p={p} />
           </div>
           <div className="line">

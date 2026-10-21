@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Screen, Legal, StatTabs, SpanTabs, RelTabs, Filters, PropRow, TierKey, Arrow } from '../components/ui'
-import { DATA, TIERS, allProps, relLabel } from '../lib/stats'
+import { Screen, Legal, StatTabs, SpanTabs, RelTabs, RoleTabs, Filters, PropRow, TierKey, Arrow } from '../components/ui'
+import { DATA, TIERS, allProps, relLabel, roleLabel } from '../lib/stats'
 
 const SHOW = 5
 
@@ -9,11 +9,12 @@ export default function Tonight() {
   const [stat, setStat] = useState('all')
   const [span, setSpan] = useState(10)
   const [rel, setRel] = useState('all')
+  const [role, setRole] = useState('all')
   const [open, setOpen] = useState(false)
   const total = DATA.players[0].log.length
 
-  const counts = Object.fromEntries(TIERS.map((t) => [t, allProps(t, stat, span, rel).length]))
-  const list = allProps(tier, stat, span, rel)
+  const counts = Object.fromEntries(TIERS.map((t) => [t, allProps(t, stat, span, rel, role).length]))
+  const list = allProps(tier, stat, span, rel, role)
   const shown = open ? list : list.slice(0, SHOW)
   const rest = list.length - shown.length
 
@@ -28,12 +29,13 @@ export default function Tonight() {
       </div>
 
       <Filters
-        summary={`${span === 0 ? 'Season' : `Last ${span}`} · ${relLabel[rel]} lines`}
-        active={(span !== 10 ? 1 : 0) + (rel !== 'all' ? 1 : 0)}
-        onReset={() => { setSpan(10); setRel('all'); setOpen(false) }}
+        summary={`${span === 0 ? 'Season' : `Last ${span}`} · ${relLabel[rel]} lines${role === 'bench' ? ' · Bench' : ''}`}
+        active={(span !== 10 ? 1 : 0) + (rel !== 'all' ? 1 : 0) + (role !== 'all' ? 1 : 0)}
+        onReset={() => { setSpan(10); setRel('all'); setRole('all'); setOpen(false) }}
       >
         <SpanTabs value={span} onChange={(s) => { setSpan(s); setOpen(false) }} />
         <RelTabs value={rel} onChange={(r) => { setRel(r); setOpen(false) }} />
+        <RoleTabs value={role} onChange={(r) => { setRole(r); setOpen(false) }} />
       </Filters>
 
       <div className="tiers" role="group" aria-label="Minimum hit rate">
