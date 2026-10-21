@@ -36,6 +36,7 @@ export function ladder(p, stat, line, span = 10) {
     stat,
     line,
     run,
+    avg: Math.round((vals.slice(-20).reduce((a, b) => a + b, 0) / Math.max(1, vals.slice(-20).length)) * 10) / 10,
     lastMiss: lastMissIdx >= 0 ? vals[lastMissIdx] : null,
     w: count(win, line),
     hitsW: win.slice(-20).map((v) => v >= line),
@@ -50,18 +51,28 @@ export function ladder(p, stat, line, span = 10) {
   }
 }
 
-// Lines worth listing for a player: not trivially low (books don't price lines far
-// below a player's average) and cleared at least once in the last 20 games.
-export const FLOOR = 0.8
-export function relevantLines(p, stat) {
-  const vals = p.log.map((g) => value(g, stat))
-  const avg = vals.reduce((a, b) => a + b, 0) / vals.length
-  return STATS[stat].lines.filter((line) => line >= FLOOR * avg && vals.some((v) => v >= line))
+// Average of the last 20 games for one stat.
+export function avgOf(p, stat) {
+  const v = p.log.slice(-20).map((g) => value(g, stat))
+  return v.reduce((a, b) => a + b, 0) / Math.max(1, v.length)
+}
+
+// Lines worth listing for a player: not drastically below their average (books don't
+// price those, and a long streak at a trivial line says little) and cleared at least
+// once in the last 20 games.
+export const FLOOR = 0.85
+export const RELS = ['all', 'above', 'below']
+export const relLabel = { all: 'All', above: 'Above avg', below: 'Below avg' }
+const relOk = (line, avg, rel) => rel === 'above' ? line > avg : rel === 'below' ? line <= avg : true
+export function relevantLines(p, stat, rel = 'all') {
+  const vals = p.log.slice(-20).map((g) => value(g, stat))
+  const avg = vals.reduce((a, b) => a + b, 0) / Math.max(1, vals.length)
+  return STATS[stat].lines.filter((line) => line >= FLOOR * avg && vals.some((v) => v >= line) && relOk(line, avg, rel))
 }
 
 // The highest line this player cleared at least `threshold` of the last 10 games.
-export function bestLine(p, stat, threshold, span = 10) {
-  const lines = [...relevantLines(p, stat)].reverse()
+export function bestLine(p, stat, threshold, span = 10, rel = 'all') {
+  const lines = [...relevantLines(p, stat, rel)].reverse()
   for (const line of lines) {
     const l = ladder(p, stat, line, span)
     const need = span || Math.min(20, l.vals.length)
@@ -87,17 +98,17 @@ function sortProps(list) {
 }
 
 const propsCache = new Map()
-export function allProps(threshold, statFilter = 'all', span = 10) {
-  const ck = `${threshold}|${statFilter}|${span}`
-  if (!propsCache.has(ck)) propsCache.set(ck, computeProps(threshold, statFilter, span))
+export function allProps(threshold, statFilter = 'all', span = 10, rel = 'all') {
+  const ck = `${threshold}|${statFilter}|${span}|${rel}`
+  if (!propsCache.has(ck)) propsCache.set(ck, computeProps(threshold, statFilter, span, rel))
   return propsCache.get(ck)
 }
-function computeProps(threshold, statFilter, span) {
+function computeProps(threshold, statFilter, span, rel) {
   const keys = statFilter === 'all' ? STAT_KEYS : [statFilter]
   const out = []
   for (const p of DATA.players) {
     for (const s of keys) {
-      const l = bestLine(p, s, threshold, span)
+      const l = bestLine(p, s, threshold, span, rel)
       if (l) out.push({ p, l })
     }
   }
@@ -105,12 +116,12 @@ function computeProps(threshold, statFilter, span) {
 }
 
 // Props on a live run of at least `minRun` games, at the highest line that holds.
-export function streakProps(minRun = 5, statFilter = 'all') {
+export function streakProps(minRun = 5, statFilter = 'all', rel = 'all') {
   const keys = statFilter === 'all' ? STAT_KEYS : [statFilter]
   const out = []
   for (const p of DATA.players) {
     for (const s of keys) {
-      const lines = [...relevantLines(p, s)].reverse()
+      const lines = [...relevantLines(p, s, rel)].reverse()
       for (const line of lines) {
         const l = ladder(p, s, line)
         if (l.run >= minRun) { out.push({ p, l }); break }

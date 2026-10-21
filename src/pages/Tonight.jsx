@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Screen, Legal, StatTabs, SpanTabs, PropRow, TierKey, Arrow } from '../components/ui'
+import { Screen, Legal, StatTabs, SpanTabs, RelTabs, PropRow, TierKey, Arrow } from '../components/ui'
 import { DATA, TIERS, allProps } from '../lib/stats'
 
 const SHOW = 5
@@ -8,11 +8,12 @@ export default function Tonight() {
   const [tier, setTier] = useState(0.9)
   const [stat, setStat] = useState('all')
   const [span, setSpan] = useState(10)
+  const [rel, setRel] = useState('all')
   const [open, setOpen] = useState(false)
   const total = DATA.players[0].log.length
 
-  const counts = Object.fromEntries(TIERS.map((t) => [t, allProps(t, stat, span).length]))
-  const list = allProps(tier, stat, span)
+  const counts = Object.fromEntries(TIERS.map((t) => [t, allProps(t, stat, span, rel).length]))
+  const list = allProps(tier, stat, span, rel)
   const shown = open ? list : list.slice(0, SHOW)
   const rest = list.length - shown.length
 
@@ -27,6 +28,8 @@ export default function Tonight() {
       </div>
 
       <SpanTabs value={span} onChange={(s) => { setSpan(s); setOpen(false) }} />
+
+      <RelTabs value={rel} onChange={(r) => { setRel(r); setOpen(false) }} />
 
       <div className="tiers" role="group" aria-label="Minimum hit rate">
         {TIERS.map((t) => (

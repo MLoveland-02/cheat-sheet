@@ -1,5 +1,5 @@
 import { Screen, StatTabs, Arrow } from '../components/ui'
-import { DATA, STATS, bestLine, ladder, relevantLines, tierOf, pct, insight, playerNotes, runLabel } from '../lib/stats'
+import { DATA, STATS, avgOf, bestLine, ladder, relevantLines, tierOf, pct, insight, playerNotes, runLabel } from '../lib/stats'
 import { useSaved } from '../lib/hooks'
 
 function Cell({ f, tier, extra = '' }) {
@@ -59,6 +59,10 @@ export default function Player({ id, stat }) {
       </div>
 
       <StatTabs value={s} all={false} label="Stat" onChange={(k) => { window.location.hash = `#/player/${p.id}?stat=${k}` }} />
+
+      <div className="small muted" style={{ padding: '10px 0' }}>
+        Average over the last 20 games: <b style={{ color: 'var(--ink)' }}>{avgOf(p, s).toFixed(1)} {STATS[s].label}</b>. Lines far below it are hidden.
+      </div>
 
       {lines.length === 0 ? (
         <p className="empty">{p.name} rarely records this stat, so there are no lines worth listing.</p>

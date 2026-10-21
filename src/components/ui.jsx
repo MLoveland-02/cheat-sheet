@@ -1,4 +1,4 @@
-import { STATS, STAT_KEYS, SPANS, spanLabel, spanNote, tierOf, pct, matchup, runLabel } from '../lib/stats'
+import { STATS, STAT_KEYS, SPANS, RELS, relLabel, spanLabel, spanNote, tierOf, pct, matchup, runLabel } from '../lib/stats'
 import { useRoute } from '../lib/hooks'
 
 export const Chevron = () => (
@@ -97,6 +97,19 @@ export function SpanTabs({ value, onChange }) {
   )
 }
 
+export function RelTabs({ value, onChange }) {
+  return (
+    <div className="tabs ruled" role="group" aria-label="Line compared with average">
+      <span className="tab-label">Line</span>
+      {RELS.map((r) => (
+        <button key={r} className="tab" aria-pressed={value === r} onClick={() => onChange(r)}>
+          {relLabel[r]}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export function Ticks({ hits, label }) {
   return (
     <div className="ticks" role="img" aria-label={label}>
@@ -122,7 +135,7 @@ export function PropRow({ p, l, mode = 'rate', span = 10 }) {
       <div>
         <div className="name">{p.name}</div>
         <div className="line">
-          <b>{label}</b> · {matchup(p)}
+          <b>{label}</b> · avg {l.avg} · {matchup(p)}
         </div>
         <Ticks hits={l.hitsW} label={aria} />
       </div>
