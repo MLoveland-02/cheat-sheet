@@ -39,6 +39,11 @@ git add src/data/live.json && git commit -m "Update data" && git push
 - Run it from a home or office connection. ESPN public feeds are used because NBA's own feeds block cloud servers. A daily GitHub Action (.github/workflows/update-data.yml) refreshes the data.
 - Includes positions, injury status and headshot URLs from ESPN. Injury status is a basic label only.
 
+## Career records and pick slips
+
+- `npm run career` (or the "Build career records" workflow, run by hand) writes `src/data/career.json`: career totals against each opponent, used by the "i" panel on the Players tab. Re-running only fetches players still missing.
+- The daily data job also keeps `src/data/results.json` (final box scores from the last 3 weeks). Pick slips are stored on the user's device (`cs.picks`) and graded against that file. Picks lock at tip-off.
+
 ## Roadmap
 
 1. Real NBA data pipeline (nightly job writing `sample.json`-shaped data)

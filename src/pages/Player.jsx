@@ -1,6 +1,8 @@
 import { Screen, StatTabs, Arrow, Avatar } from '../components/ui'
 import { DATA, STATS, avgOf, bestLine, ladder, relevantLines, tierOf, pct, insight, playerNotes, runLabel } from '../lib/stats'
-import { useSaved } from '../lib/hooks'
+import { useState } from 'react'
+import { usePicks } from '../lib/hooks'
+import { makePick, pickId, isLocked } from '../lib/picks'
 
 function Cell({ f, tier, extra = '' }) {
   return (
@@ -15,7 +17,8 @@ function Cell({ f, tier, extra = '' }) {
 
 export default function Player({ id, stat }) {
   const p = DATA.players.find((x) => x.id === id)
-  const [saved, toggle] = useSaved()
+  const { picks, add, remove } = usePicks()
+  const [sel, setSel] = useState(null)
   if (!p) {
     return (
       <Screen back={{ href: '#/players', label: 'Players' }} right="NBA">
@@ -26,10 +29,12 @@ export default function Player({ id, stat }) {
   const s = STATS[stat] ? stat : 'pts'
   const lines = relevantLines(p, s).map((line) => ladder(p, s, line))
   const feature = bestLine(p, s, 0.8) || bestLine(p, s, 0.6)
-  const key = `${p.id}:${s}`
-  const isSaved = saved.includes(key)
   const notes = playerNotes(p.id)
-  const chartL = feature || lines[Math.floor(lines.length / 2)] || null
+  const selL = lines.find((l) => l.line === sel) || null
+  const chartL = selL || feature || lines[Math.floor(lines.length / 2)] || null
+  const pick = chartL ? makePick(p, s, chartL.line) : null
+  const onSlip = pick ? picks.find((k) => pickId(k) === pickId(pick)) : null
+  const locked = pick ? isLocked(pick) : false
   const vals = chartL ? chartL.vals.slice(-10) : []
   const featLine = chartL ? chartL.line : 0
   const max = Math.max(...vals, featLine, 1) * 1.1
@@ -38,14 +43,6 @@ export default function Player({ id, stat }) {
   return (
     <Screen
       back={{ href: '#/tonight', label: "Tonight's hits" }}
-      right={
-        <button className="back" style={{ marginRight: -8, marginLeft: 0, color: isSaved ? 'var(--g90)' : 'var(--ink)' }} aria-pressed={isSaved} onClick={() => toggle(key)}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill={isSaved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M6 3h12v18l-6-4-6 4V3z" />
-          </svg>
-          {isSaved ? 'Saved' : 'Save'}
-        </button>
-      }
     >
       <div style={{ padding: '16px 0 12px' }}>
         <div className="ph-top">
@@ -81,9 +78,9 @@ export default function Player({ id, stat }) {
         <div style={!p.home ? { color: 'var(--ink)' } : undefined}>AWAY</div>
       </div>
       {lines.map((l) => {
-        const hot = feature && l.line === feature.line
+        const hot = chartL && l.line === chartL.line
         return (
-          <div key={l.line} className={`l-grid l-row ${hot ? 'hot' : ''}`}>
+          <div key={l.line} className={`l-grid l-row pickable ${hot ? 'hot' : ''}`} role="button" tabIndex={0} aria-pressed={hot} onClick={() => setSel(l.line)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setSel(l.line))}>
             <div className="ln cond">{l.line}+</div>
             <div className="l-cell runc">
               <div className="v disp num" style={l.run === 0 ? { color: 'var(--muted)' } : undefined}>{runLabel(l)}</div>
@@ -97,12 +94,22 @@ export default function Player({ id, stat }) {
         )
       })}
 
+      <div className="small muted" style={{ padding: '8px 0 0' }}>Tap a line to chart it and add it to your slip.</div>
+      {pick && (
+        <button
+          className={`slip-btn ${onSlip ? 'on' : ''}`}
+          disabled={locked}
+          onClick={() => (onSlip ? remove(onSlip) : add(pick))}
+        >
+          {locked ? 'Game started · picks locked' : onSlip ? `On slip · ${pick.line}+ ${STATS[s].label} · Remove` : `Add ${pick.line}+ ${STATS[s].label} to slip`}
+        </button>
+      )}
       </>
       )}
 
       <div className="block">
         <div className="eyebrow" style={{ color: 'var(--g90)' }}>What stands out</div>
-        <p>{insight(p, s, feature)}</p>
+        <p>{insight(p, s, chartL && lines.length ? chartL : feature)}</p>
       </div>
 
       {chartL && (

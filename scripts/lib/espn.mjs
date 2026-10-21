@@ -44,6 +44,8 @@ export function parseRoster(json) {
 
 // Athlete game log -> one row per regular-season game played, oldest first.
 export function parseGamelog(json) {
+  // A season the player missed entirely comes back as just { filters: [...] }.
+  if (json && !json.events && !json.labels && Array.isArray(json.filters)) return []
   if (!json || !Array.isArray(json.labels) || !Array.isArray(json.seasonTypes) || !json.events) {
     throw new Error(`Game log not in expected format. Keys: ${Object.keys(json || {}).join(', ')}`)
   }

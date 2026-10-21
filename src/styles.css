@@ -269,3 +269,23 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--g90); outline-o
 .info-list li { padding: 8px 0; }
 .info-list a { color: var(--ink); text-decoration: none; }
 .info-link { display: flex; justify-content: space-between; align-items: center; min-height: 48px; border-top: 1px solid var(--rule); color: var(--ink); font-weight: 600; text-decoration: none; }
+
+/* pick slips */
+.l-row.pickable { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.l-row.pickable:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.slip-btn { display: block; width: 100%; min-height: 52px; margin: 12px 0 4px; padding: 0 16px; font: inherit; font-size: 16px; font-weight: 700; color: #0e1213; background: var(--ink); border: 0; border-radius: 0; cursor: pointer; }
+.slip-btn.on { background: none; color: var(--g90); border: 1px solid var(--g90); }
+.slip-btn:disabled { background: var(--hi); color: var(--muted); border: 1px solid var(--rule); cursor: default; }
+.slip-hero { display: flex; align-items: baseline; gap: 12px; margin-top: 10px; font-size: 16px; font-weight: 600; }
+.slip-hero .big { font-size: 56px; line-height: 0.9; color: var(--g90); }
+.day-h { display: flex; justify-content: space-between; margin: 22px 0 4px; }
+.pick-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--rule); }
+.pick-row .a { font-size: 16px; font-weight: 600; }
+.pick-row .b { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.pick-row .b b { color: var(--ink); font-weight: 600; }
+.pick-row.s-hit .pick-note { color: var(--g90); }
+.pick-end { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.tick-hit, .tick-miss, .tick-void { font-size: 26px; font-weight: 700; line-height: 1; }
+.tick-hit { color: var(--g90); }
+.tick-miss, .tick-void { color: var(--muted); }
+.pick-remove { min-height: 44px; padding: 0 4px; background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; }

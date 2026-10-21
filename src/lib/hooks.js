@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from 'react'
+import { pickId } from './picks'
 
 function parse() {
   const h = window.location.hash.replace(/^#/, '') || '/'
@@ -19,7 +20,7 @@ export function useRoute() {
   return route
 }
 
-const KEY = 'cs.saved'
+const KEY = 'cs.picks'
 function read() {
   try {
     const v = JSON.parse(window.localStorage.getItem(KEY) || '[]')
@@ -29,12 +30,12 @@ function read() {
   }
 }
 
-// Saved props live on this device only for now (no accounts yet).
-export function useSaved() {
-  const [saved, setSaved] = useState(read)
-  const toggle = useCallback((id) => {
-    setSaved((cur) => {
-      const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]
+// Pick slips live on this device only for now (no accounts yet).
+export function usePicks() {
+  const [picks, setPicks] = useState(read)
+  const commit = (fn) =>
+    setPicks((cur) => {
+      const next = fn(cur)
       try {
         window.localStorage.setItem(KEY, JSON.stringify(next))
       } catch {
@@ -42,6 +43,7 @@ export function useSaved() {
       }
       return next
     })
-  }, [])
-  return [saved, toggle]
+  const add = useCallback((pick) => commit((cur) => [...cur.filter((x) => pickId(x) !== pickId(pick)), pick]), [])
+  const remove = useCallback((pick) => commit((cur) => cur.filter((x) => pickId(x) !== pickId(pick))), [])
+  return { picks, add, remove }
 }
