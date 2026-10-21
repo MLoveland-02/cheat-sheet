@@ -1,4 +1,5 @@
 import { STATS, STAT_KEYS, tierOf, pct, matchup, runLabel } from '../lib/stats'
+import { useRoute } from '../lib/hooks'
 
 export const Chevron = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -11,8 +12,43 @@ export const Arrow = ({ dir = 'right' }) => (
   </svg>
 )
 
-// Page frame: thin top bar with either a back link or a label, then a hard rule.
-export function Screen({ back, left, right, children }) {
+export const Wordmark = () => (
+  <a className="wordmark" href="#/tonight" aria-label="Lander home">
+    Lander
+  </a>
+)
+
+const ico = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }
+const TABS = [
+  { id: 'tonight', label: 'Tonight', also: ['games'], icon: <svg {...ico}><path d="M5 20v-7M10 20V6M15 20v-10M20 20v-5" /></svg> },
+  { id: 'streaks', label: 'Streaks', icon: <svg {...ico}><path d="M3 17l5-6 4 3 8-9" /><path d="M15 5h5v5" /></svg> },
+  { id: 'players', label: 'Players', also: ['player'], icon: <svg {...ico}><circle cx="12" cy="8" r="3.5" /><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5" /></svg> },
+  { id: 'saved', label: 'My Sheet', icon: <svg {...ico}><path d="M6 3h12v18l-6-4-6 4V3z" /></svg> },
+  { id: 'notes', label: 'Notes', icon: <svg {...ico}><path d="M4 5h16v11H9l-5 4V5z" /></svg> },
+]
+
+export function TabBar() {
+  const { parts } = useRoute()
+  const page = parts[0] || 'tonight'
+  return (
+    <nav className="tabbar" aria-label="Main">
+      <div className="tabbar-in">
+        {TABS.map((t) => {
+          const on = page === t.id || (t.also || []).includes(page)
+          return (
+            <a key={t.id} href={`#/${t.id}`} className="tb" aria-current={on ? 'page' : undefined}>
+              {t.icon}
+              <span>{t.label}</span>
+            </a>
+          )
+        })}
+      </div>
+    </nav>
+  )
+}
+
+// Page frame: top bar with a back link (detail pages) or the wordmark (tab pages), then a hard rule.
+export function Screen({ back, right, children }) {
   return (
     <main className="screen">
       <header className="top">
@@ -22,12 +58,13 @@ export function Screen({ back, left, right, children }) {
             {back.label}
           </a>
         ) : (
-          <span className="meta">{left}</span>
+          <Wordmark />
         )}
         <span className="meta">{right}</span>
       </header>
       <div className="rule-ink" />
       {children}
+      <TabBar />
     </main>
   )
 }

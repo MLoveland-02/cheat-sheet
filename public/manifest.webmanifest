@@ -1,6 +1,6 @@
 {
-  "name": "Cheat Sheet",
-  "short_name": "Cheat Sheet",
+  "name": "Lander",
+  "short_name": "Lander",
   "description": "NBA player prop hit rates, streaks and community notes.",
   "start_url": "/",
   "display": "standalone",

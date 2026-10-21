@@ -62,7 +62,7 @@ export default function Notes({ playerId }) {
   const list = player ? DATA.notes.filter((n) => n.playerId === player.id) : DATA.notes
   const sorted = [...list].sort((a, b) => b.votes - a.votes)
   return (
-    <Screen back={player ? { href: `#/player/${player.id}`, label: player.name } : { href: '#/', label: 'Menu' }} right={player ? `${player.team} · NBA` : 'NBA · Sample data'}>
+    <Screen back={player ? { href: `#/player/${player.id}`, label: player.name } : undefined} right={player ? `${player.team} · NBA` : 'NBA · Sample data'}>
       <div style={{ padding: '16px 0 12px' }}>
         <h1 className="disp" style={{ fontSize: 64, margin: 0 }}>NOTES</h1>
         <div className="small muted" style={{ marginTop: 10 }}>

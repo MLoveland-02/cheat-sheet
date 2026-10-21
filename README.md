@@ -1,4 +1,4 @@
-# Cheat Sheet
+# Lander
 
 NBA player-props hit-rate app. Mobile-first, dark, stats only (no odds, no value bets).
 

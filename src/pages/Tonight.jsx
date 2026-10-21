@@ -15,7 +15,7 @@ export default function Tonight() {
   const rest = list.length - shown.length
 
   return (
-    <Screen back={{ href: '#/', label: 'Menu' }} right="NBA · Sample data">
+    <Screen right="NBA · Sample data">
       <div className="hero">
         <div className="hero-num disp">{list.length}</div>
         <div>
@@ -58,6 +58,10 @@ export default function Tonight() {
       )}
 
       <TierKey />
+      <a className="link-bar" style={{ marginTop: 16 }} href="#/games">
+        Browse tonight by game
+        <Arrow />
+      </a>
       <Legal />
     </Screen>
   )

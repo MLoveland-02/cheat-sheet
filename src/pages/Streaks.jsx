@@ -6,7 +6,7 @@ export default function Streaks() {
   const [stat, setStat] = useState('all')
   const list = streakProps(5, stat)
   return (
-    <Screen back={{ href: '#/', label: 'Menu' }} right="NBA · Sample data">
+    <Screen right="NBA · Sample data">
       <div className="hero">
         <div className="hero-num disp">{list.length}</div>
         <div>

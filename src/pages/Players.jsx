@@ -14,7 +14,7 @@ function strongest(p) {
 export default function Players() {
   const list = [...DATA.players].sort((a, b) => a.name.localeCompare(b.name))
   return (
-    <Screen back={{ href: '#/', label: 'Menu' }} right="NBA · Sample data">
+    <Screen right="NBA · Sample data">
       <h1 className="page-title disp" style={{ margin: 0 }}>PLAYERS</h1>
       <div className="rows" style={{ borderTop: '1px solid var(--rule)' }}>
         {list.map((p) => {
