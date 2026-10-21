@@ -58,3 +58,6 @@ Off by default, because player photos and team logos need a licence before launc
 2. Accounts and community notes (Cloudflare Workers + D1): trusted badges, moderation, reports, no DMs
 3. PNG icons, then a Capacitor wrapper for iOS
 4. Other US sports
+
+## Data loading
+Runtime data lives in `public/data/` and is fetched by the browser, not bundled: `live.json` (and the tiny `bench.json`) load before the app starts; `career.json`, `freaks.json` and `results.json` load only when the "i" panel, Oddities or My Sheet needs them. `scripts/state/starters.json` is job state and is not served. See `src/lib/data.js`.
