@@ -14,10 +14,10 @@ const TERMS = [
 ]
 
 const PRIVACY = [
-  ['The short version', 'No account, no sign-up, no ads and no tracking cookies. We do not ask for your name or email.'],
+  ['The short version', 'No account, no sign-up, no ads and no cookies. We do not ask for your name or email.'],
   ['What is stored on your device', 'The picks you add to My Sheet are saved in your browser on your own device (local storage). We never receive them. Clearing your browser data deletes them.'],
   ['What our host sees', 'Lander is hosted on Cloudflare. Like any website, Cloudflare handles your IP address and basic request details (page, browser type, time) to deliver the site and keep it secure. We do not use that to identify you.'],
-  ['Analytics', 'We do not run analytics at the moment. If we add a privacy-friendly one, we will update this page first.'],
+  ['Analytics', 'We use Cloudflare Web Analytics to count visits, pages and where visitors come from (for example X or TikTok). It does not use cookies and does not track individual visitors or build profiles.'],
   ['Links and sharing', 'If you open Lander from social media, that platform sees what you do there under its own policy. We have no control over it.'],
   ['Children', 'Lander is for adults, 18 and over. We do not knowingly collect information from anyone younger.'],
   ['Your rights', 'Because we do not hold personal data about you, there is normally nothing to access or delete. If you think we do hold something, contact us and we will deal with it.'],
