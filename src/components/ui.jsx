@@ -306,44 +306,56 @@ export function InfoButton({ p }) {
 
 export function PlayerInfo({ p, onClose }) {
   const g = nextGame(p)
-  const vs = vsOpponent(p)
+  const vs = p.opp ? vsOpponent(p) : null
   const streaks = streaksFor(p)
-  const day = g ? new Date(`${DATA.slateDate}T12:00:00`).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) : null
+  const day = g ? new Date(`${g.date}T12:00:00`).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) : null
   return (
     <Sheet title={p.name} onClose={onClose}>
       <div className="info">
         <section>
           <h3 className="info-h">Next game</h3>
-          <div className="info-big">{p.home ? `${p.team} vs ${p.opp}` : `${p.team} @ ${p.opp}`}</div>
-          <div className="small muted">{[p.home ? 'Home' : 'Away', day, g && g.time].filter(Boolean).join(' · ')}</div>
-        </section>
-        <section>
-          <h3 className="info-h">Career vs {p.opp}</h3>
-          {vs ? (
+          {g ? (
             <>
-              <div className="info-grid">
-                {['pts', 'reb', 'ast', 'tpm', 'pra'].map((k) => (
-                  <div key={k}>
-                    <div className="disp num info-n">{vs[k]}</div>
-                    <div className="small muted">{STATS[k].label}</div>
-                  </div>
-                ))}
-              </div>
-              <div className="small muted">Average per game over {vs.games} {vs.games === 1 ? 'game' : 'games'}, regular season.</div>
+              <div className="info-big">{g.home ? `${p.team} vs ${g.opp}` : `${p.team} @ ${g.opp}`}</div>
+              <div className="small muted">{[g.home ? 'Home' : 'Away', day, g.time].filter(Boolean).join(' · ')}</div>
             </>
           ) : (
-            <div className="small muted">No games against this team on record.</div>
+            <div className="small muted">No game found in the next week.</div>
           )}
         </section>
+        {p.opp && (
+          <section>
+            <h3 className="info-h">Career vs {p.opp}</h3>
+            {vs ? (
+              <>
+                <div className="info-grid">
+                  {['pts', 'reb', 'ast', 'tpm', 'pra'].map((k) => (
+                    <div key={k}>
+                      <div className="disp num info-n">{vs[k]}</div>
+                      <div className="small muted">{STATS[k].label}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="small muted">Average per game over {vs.games} {vs.games === 1 ? 'game' : 'games'}, regular season.</div>
+              </>
+            ) : (
+              <div className="small muted">No games against this team on record.</div>
+            )}
+          </section>
+        )}
         <section>
           <h3 className="info-h">Streaks</h3>
           {streaks.length ? (
             <ul className="info-list">
               {streaks.map((l) => (
                 <li key={l.stat}>
-                  <a href={`#/player/${p.id}?stat=${l.stat}`} onClick={onClose}>
-                    <b>{l.line}+ {STATS[l.stat].label}</b> · {runLabel(l)} straight <span className="muted">(avg {l.avg})</span>
-                  </a>
+                  {p.bench ? (
+                    <span><b>{l.line}+ {STATS[l.stat].label}</b> · {runLabel(l)} straight <span className="muted">(avg {l.avg})</span></span>
+                  ) : (
+                    <a href={`#/player/${p.id}?stat=${l.stat}`} onClick={onClose}>
+                      <b>{l.line}+ {STATS[l.stat].label}</b> · {runLabel(l)} straight <span className="muted">(avg {l.avg})</span>
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>
@@ -351,9 +363,11 @@ export function PlayerInfo({ p, onClose }) {
             <div className="small muted">No live streaks of 3 or more games.</div>
           )}
         </section>
-        <a className="info-link" href={`#/player/${p.id}`} onClick={onClose}>
-          Full breakdown <Arrow />
-        </a>
+        {!p.bench && (
+          <a className="info-link" href={`#/player/${p.id}`} onClick={onClose}>
+            Full breakdown <Arrow />
+          </a>
+        )}
       </div>
     </Sheet>
   )

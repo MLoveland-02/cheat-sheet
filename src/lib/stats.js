@@ -217,4 +217,23 @@ export function streaksFor(p, minRun = 3) {
   return out.sort((a, b) => b.run - a.run)
 }
 
-export const nextGame = (p) => DATA.games.find((g) => g.id === p.gameId) || null
+// Bench players are not in live.json; the daily job saves recent logs for anyone flagged on Oddities.
+const benchFiles = import.meta.glob('../data/bench.json', { eager: true })
+const BENCH = Object.values(benchFiles)[0]?.default?.players || []
+
+// Player for the info panel: tonight's list first, then the Oddities players.
+export function infoPlayer(id) {
+  const live = DATA.players.find((p) => p.id === id)
+  if (live) return live
+  const b = BENCH.find((p) => p.id === id)
+  if (!b || !b.log?.length) return null
+  const next = DATA.upcoming?.[b.team] || null
+  return { ...b, bench: true, opp: next?.opp || null, home: next?.home, next }
+}
+
+// { date, opp, home, time } for the player's next game, or null if none is known.
+export function nextGame(p) {
+  if (p.next) return p.next
+  const g = DATA.games.find((x) => x.id === p.gameId)
+  return g ? { date: DATA.slateDate, opp: p.opp, home: p.home, time: g.time } : null
+}

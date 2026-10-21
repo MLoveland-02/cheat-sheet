@@ -1,5 +1,5 @@
 import { Screen, Legal, Avatar, InfoButton } from '../components/ui'
-import { DATA, STATS } from '../lib/stats'
+import { DATA, STATS, infoPlayer } from '../lib/stats'
 import { usePicks } from '../lib/hooks'
 import { gradePick, isLocked, pickLabel } from '../lib/picks'
 
@@ -17,7 +17,7 @@ function PickRow({ k, g, onRemove }) {
     <div className={`pick-row s-${g.status}`}>
       <Avatar p={{ name: k.name, photo: k.photo }} size={40} />
       <div className="pick-main">
-        <div className="a">{k.name}<InfoButton p={DATA.players.find((x) => x.id === k.playerId)} /></div>
+        <div className="a">{k.name}<InfoButton p={infoPlayer(k.playerId)} /></div>
         <div className="b"><b>{pickLabel(k)}</b> · {k.home ? `${k.team} vs ${k.opp}` : `${k.team} @ ${k.opp}`}</div>
         <div className="b pick-note">{note}</div>
       </div>

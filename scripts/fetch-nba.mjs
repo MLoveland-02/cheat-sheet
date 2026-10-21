@@ -26,6 +26,7 @@ const MAX_LOG = 120 // most recent games kept per player
 const CONCURRENCY = 6
 const RESULTS = new URL('../src/data/results.json', import.meta.url)
 const FREAKS = new URL('../src/data/freaks.json', import.meta.url)
+const BENCH = new URL('../src/data/bench.json', import.meta.url)
 const LIVE_PREV = OUT // the previous run's live.json: its player logs give us baselines for free
 
 // Fetch with a small on-disk cache of the *parsed* result.
@@ -171,6 +172,24 @@ for (let add = 0; add <= 10 && !slate.length; add++) {
 if (!slate.length) throw new Error('No upcoming games found in the next 10 days.')
 console.log(`  ${slateDate}: ${slate.length} games`)
 
+// Every team's next game in the coming week, so the info panel can answer for players not on tonight's slate.
+const upcoming = {}
+for (let add = 0; add <= 8; add++) {
+  const d = new Date(Date.parse(`${todayET}T12:00:00Z`) + add * 86400000).toISOString().slice(0, 10)
+  let day = []
+  try {
+    day = await cached(`scoreboard-${d}.json`, async () => parseScoreboard(await fetchJson(`${SITE}/scoreboard?dates=${d.replace(/-/g, '')}`)))
+  } catch (e) {
+    console.warn(`  schedule ${d}: ${e.message}`)
+  }
+  for (const g of day) {
+    const time = `${etTime(g.date)} ET`
+    upcoming[g.home.tri] ||= { date: d, opp: g.away.tri, home: true, time, start: g.date }
+    upcoming[g.away.tri] ||= { date: d, opp: g.home.tri, home: false, time, start: g.date }
+  }
+}
+console.log(`  next game known for ${Object.keys(upcoming).length} teams`)
+
 const teamInfo = new Map() // team id -> { tri, gameId, home, opp }
 const games = slate.map((g) => {
   teamInfo.set(g.home.id, { tri: g.home.tri, gameId: g.id, home: true, opp: g.away.tri })
@@ -246,10 +265,49 @@ const out = {
   generatedAt: new Date().toISOString(),
   slateDate,
   source: 'ESPN',
+  upcoming,
   games,
   players,
   notes: [],
 }
 writeFileSync(OUT, JSON.stringify(out))
+
+// ---- 5. Recent game logs for players flagged on the Oddities tab ------------------
+// Bench players are not in live.json, so the info panel reads their logs from here.
+console.log('Oddities players')
+try {
+  const cut = new Date(Date.parse(`${todayET}T12:00:00Z`) - 7 * dayMs).toISOString().slice(0, 10)
+  const inLive = new Set(players.map((p) => p.id))
+  const recent = new Map()
+  if (existsSync(FREAKS)) {
+    for (const i of JSON.parse(readFileSync(FREAKS, 'utf8')).items || []) {
+      if (i.date >= cut && !inLive.has(i.id) && !recent.has(i.id)) recent.set(i.id, i)
+    }
+  }
+  let oldBench = {}
+  if (existsSync(BENCH)) {
+    try {
+      oldBench = Object.fromEntries((JSON.parse(readFileSync(BENCH, 'utf8')).players || []).map((p) => [p.id, p]))
+    } catch {
+      /* start fresh */
+    }
+  }
+  let benchFailed = 0
+  const fresh = await pool([...recent.values()], async (i) => {
+    try {
+      let rows = await fetchJson(`${WEB}/athletes/${i.id}/gamelog?season=${CURR}`).then(parseGamelog)
+      if (rows.length < 20) rows = [...(await fetchJson(`${WEB}/athletes/${i.id}/gamelog?season=${PREV}`).then(parseGamelog)), ...rows]
+      return { id: i.id, name: i.name, team: i.team, log: rows.sort((a, b) => a.date.localeCompare(b.date)).slice(-40) }
+    } catch (e) {
+      benchFailed++
+      console.warn(`  ${i.name}: ${e.message}`)
+      return oldBench[i.id] || null
+    }
+  })
+  writeFileSync(BENCH, JSON.stringify({ updatedAt: new Date().toISOString(), players: fresh.filter(Boolean) }))
+  console.log(`  ${recent.size} players, ${benchFailed} failed`)
+} catch (e) {
+  console.warn(`  skipped: ${e.message}`)
+}
 console.log(`\nWrote src/data/live.json: ${players.length} players across ${games.length} games (${slateDate}).`)
 console.log('Players per game:', games.map((g) => `${g.away}@${g.home} ${players.filter((p) => p.gameId === g.id).length}`).join(', '))

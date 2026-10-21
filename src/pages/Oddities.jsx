@@ -1,5 +1,5 @@
 import { Screen, Legal, Avatar, InfoButton } from '../components/ui'
-import { DATA } from '../lib/stats'
+import { DATA, infoPlayer } from '../lib/stats'
 import { FREAKS, oneLiner, detail, unit } from '../lib/freaks'
 
 const fmtDay = (d) => new Date(`${d}T12:00:00`).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' })
@@ -22,7 +22,7 @@ export default function Oddities() {
                 <Avatar p={{ name: f.name, photo: `https://a.espncdn.com/i/headshots/nba/players/full/${f.id}.png` }} size={44} />
                 <div>
                   <span className={`odd-tag ${f.dir}`}>{f.dir === 'up' ? 'Out of nowhere' : 'Rough night'} · {f.actual} {unit(f.stat, f.actual)}</span>
-                  <InfoButton p={DATA.players.find((x) => x.id === f.id)} />
+                  <InfoButton p={infoPlayer(f.id)} />
                   <p className="odd-line">{oneLiner(f)}</p>
                   <div className="small muted">{detail(f)}</div>
                 </div>
