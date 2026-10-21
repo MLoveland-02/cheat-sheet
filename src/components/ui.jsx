@@ -24,6 +24,7 @@ const TABS = [
   { id: 'tonight', label: 'Tonight', also: ['games'], icon: <svg {...ico}><path d="M5 20v-7M10 20V6M15 20v-10M20 20v-5" /></svg> },
   { id: 'streaks', label: 'Streaks', icon: <svg {...ico}><path d="M3 17l5-6 4 3 8-9" /><path d="M15 5h5v5" /></svg> },
   { id: 'players', label: 'Players', also: ['player'], icon: <svg {...ico}><circle cx="12" cy="8" r="3.5" /><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5" /></svg> },
+  { id: 'oddities', label: 'Oddities', icon: <svg {...ico}><path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z" /></svg> },
   { id: 'saved', label: 'My Sheet', icon: <svg {...ico}><path d="M6 3h12v18l-6-4-6 4V3z" /></svg> },
   { id: 'notes', label: 'Notes', icon: <svg {...ico}><path d="M4 5h16v11H9l-5 4V5z" /></svg> },
 ]

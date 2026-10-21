@@ -44,6 +44,8 @@ git add src/data/live.json && git commit -m "Update data" && git push
 - `npm run career` (or the "Build career records" workflow, run by hand) writes `src/data/career.json`: career totals against each opponent, used by the "i" panel on the Players tab. Re-running only fetches players still missing.
 - The daily data job also keeps `src/data/results.json` (final box scores from the last 3 weeks). Pick slips are stored on the user's device (`cs.picks`) and graded against that file. Picks lock at tip-off.
 
+- Oddities tab: the daily job compares every box-score line with the player's previous 20 games and writes the out-of-character ones (big nights from quiet players, stinkers from stars) to `src/data/freaks.json`. The one-liners are written in `src/lib/freaks.js`.
+
 ## Roadmap
 
 1. Real NBA data pipeline (nightly job writing `sample.json`-shaped data)
