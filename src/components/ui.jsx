@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { STATS, STAT_KEYS, SPANS, RELS, relLabel, spanLabel, spanNote, tierOf, pct, matchup, runLabel } from '../lib/stats'
+import { useState, useEffect, useCallback } from 'react'
+import { STATS, STAT_KEYS, SPANS, RELS, relLabel, spanLabel, spanNote, tierOf, pct, matchup, runLabel, vsOpponent, streaksFor, nextGame, DATA } from '../lib/stats'
 import { useRoute } from '../lib/hooks'
 
 export const Chevron = () => (
@@ -112,11 +112,9 @@ export function RelTabs({ value, onChange }) {
 }
 
 // A single "Filters" bar that opens a bottom sheet holding the extra controls.
-export function Filters({ summary, active = 0, onReset, children }) {
-  const [open, setOpen] = useState(false)
+export function Sheet({ title, onClose, actions, children }) {
   useEffect(() => {
-    if (!open) return undefined
-    const onKey = (e) => e.key === 'Escape' && setOpen(false)
+    const onKey = (e) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -124,7 +122,29 @@ export function Filters({ summary, active = 0, onReset, children }) {
       window.removeEventListener('keydown', onKey)
       document.body.style.overflow = prev
     }
-  }, [open])
+  }, [onClose])
+  return (
+    <div className="sheet-wrap">
+      <div className="sheet-backdrop" onClick={onClose} />
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={title}>
+        <div className="sheet-head">
+          <span className="sheet-title disp">{title}</span>
+          <div className="sheet-actions">
+            {actions}
+            <button className="sheet-done" onClick={onClose} autoFocus>
+              Done
+            </button>
+          </div>
+        </div>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+export function Filters({ summary, active = 0, onReset, children }) {
+  const [open, setOpen] = useState(false)
+  const close = useCallback(() => setOpen(false), [])
   return (
     <>
       <button className="filters-bar" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open}>
@@ -138,25 +158,13 @@ export function Filters({ summary, active = 0, onReset, children }) {
         </svg>
       </button>
       {open && (
-        <div className="sheet-wrap">
-          <div className="sheet-backdrop" onClick={() => setOpen(false)} />
-          <div className="sheet" role="dialog" aria-modal="true" aria-label="Filters">
-            <div className="sheet-head">
-              <span className="sheet-title disp">Filters</span>
-              <div className="sheet-actions">
-                {active > 0 && onReset && (
-                  <button className="sheet-reset" onClick={onReset}>
-                    Reset
-                  </button>
-                )}
-                <button className="sheet-done" onClick={() => setOpen(false)} autoFocus>
-                  Done
-                </button>
-              </div>
-            </div>
-            {children}
-          </div>
-        </div>
+        <Sheet
+          title="Filters"
+          onClose={close}
+          actions={active > 0 && onReset && <button className="sheet-reset" onClick={onReset}>Reset</button>}
+        >
+          {children}
+        </Sheet>
       )}
     </>
   )
@@ -251,5 +259,60 @@ export function TierKey() {
         </span>
       ))}
     </div>
+  )
+}
+
+export function PlayerInfo({ p, onClose }) {
+  const g = nextGame(p)
+  const vs = vsOpponent(p)
+  const streaks = streaksFor(p)
+  const day = g ? new Date(`${DATA.slateDate}T12:00:00`).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) : null
+  return (
+    <Sheet title={p.name} onClose={onClose}>
+      <div className="info">
+        <section>
+          <h3 className="info-h">Next game</h3>
+          <div className="info-big">{p.home ? `${p.team} vs ${p.opp}` : `${p.team} @ ${p.opp}`}</div>
+          <div className="small muted">{[p.home ? 'Home' : 'Away', day, g && g.time].filter(Boolean).join(' · ')}</div>
+        </section>
+        <section>
+          <h3 className="info-h">Career vs {p.opp}</h3>
+          {vs ? (
+            <>
+              <div className="info-grid">
+                {['pts', 'reb', 'ast', 'tpm', 'pra'].map((k) => (
+                  <div key={k}>
+                    <div className="disp num info-n">{vs[k]}</div>
+                    <div className="small muted">{STATS[k].label}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="small muted">Average per game over {vs.games} {vs.games === 1 ? 'game' : 'games'}, regular season.</div>
+            </>
+          ) : (
+            <div className="small muted">No games against this team on record.</div>
+          )}
+        </section>
+        <section>
+          <h3 className="info-h">Streaks</h3>
+          {streaks.length ? (
+            <ul className="info-list">
+              {streaks.map((l) => (
+                <li key={l.stat}>
+                  <a href={`#/player/${p.id}?stat=${l.stat}`} onClick={onClose}>
+                    <b>{l.line}+ {STATS[l.stat].label}</b> · {runLabel(l)} straight <span className="muted">(avg {l.avg})</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="small muted">No live streaks of 3 or more games.</div>
+          )}
+        </section>
+        <a className="info-link" href={`#/player/${p.id}`} onClick={onClose}>
+          Full breakdown <Arrow />
+        </a>
+      </div>
+    </Sheet>
   )
 }

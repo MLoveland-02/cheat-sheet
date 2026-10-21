@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Screen, Legal, Avatar } from '../components/ui'
+import { useState, useCallback } from 'react'
+import { Screen, Legal, Avatar, PlayerInfo } from '../components/ui'
 import { DATA, STAT_KEYS, STATS, bestLine, tierOf, pct, matchup } from '../lib/stats'
 
 // A player's single strongest prop across all stats, for the list.
@@ -14,6 +14,8 @@ function strongest(p) {
 
 export default function Players() {
   const [q, setQ] = useState('')
+  const [info, setInfo] = useState(null)
+  const closeInfo = useCallback(() => setInfo(null), [])
   const needle = q.trim().toLowerCase()
   const list = [...DATA.players]
     .filter((p) => !needle || `${p.name} ${p.team}`.toLowerCase().includes(needle))
@@ -36,20 +38,24 @@ export default function Players() {
           const b = strongest(p)
           const tier = b ? tierOf(b.l10.r, b.l10.n) : 'low'
           return (
-            <a key={p.id} className={`mini c-${tier}`} href={`#/player/${p.id}?stat=${b ? b.stat : 'pts'}`}>
+            <div key={p.id} className={`mini c-${tier}`}>
               <Avatar p={p} size={40} />
               <div>
-                <div className="a">{p.name}</div>
+                <div className="a">
+                  <a className="stretch" href={`#/player/${p.id}?stat=${b ? b.stat : 'pts'}`}>{p.name}</a>
+                  <button className="i-btn" onClick={() => setInfo(p)} aria-label={`More about ${p.name}`}>i</button>
+                </div>
                 <div className="b">
                   {[matchup(p), p.pos].filter(Boolean).join(' · ')}
                   {b ? ` · best ${b.line}+ ${STATS[b.stat].label}` : ' · nothing at 60%+'}
                 </div>
               </div>
               <div className="v disp num">{b ? pct(b.l10.r) : '–'}</div>
-            </a>
+            </div>
           )
         })}
       </div>
+      {info && <PlayerInfo p={info} onClose={closeInfo} />}
       <Legal />
     </Screen>
   )

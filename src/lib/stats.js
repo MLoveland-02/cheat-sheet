@@ -4,6 +4,10 @@ import sample from '../data/sample.json'
 const liveFiles = import.meta.glob('../data/live.json', { eager: true })
 const live = Object.values(liveFiles)[0]?.default
 export const DATA = live && live.players && live.players.length ? live : sample
+// scripts/fetch-career.mjs writes src/data/career.json: career regular-season totals per opponent.
+const careerFiles = import.meta.glob('../data/career.json', { eager: true })
+export const CAREER = Object.values(careerFiles)[0]?.default || null
+
 export const TIERS = [0.6, 0.7, 0.8, 0.9, 1]
 export const STATS = {
   pts: { label: 'PTS', lines: [10, 15, 20, 25, 30, 35] },
@@ -182,3 +186,35 @@ export function insight(p, stat, l) {
   if (p.restDays === 0) parts.push('Back-to-back tonight.')
   return parts.join(' ') || `${l.l10.h} from ${l.l10.n} over the last 10 games at ${label}.`
 }
+
+// Career record against tonight's opponent: career file (through last season) plus this season's games.
+export function vsOpponent(p) {
+  const tot = [0, 0, 0, 0, 0] // games, pts, reb, ast, tpm
+  const old = CAREER?.players?.[p.id]?.[p.opp]
+  if (old) old.forEach((v, i) => (tot[i] += v))
+  const since = CAREER ? `${CAREER.through}-08-01` : null
+  if (since) {
+    for (const g of p.log) {
+      if (g.opp === p.opp && g.date >= since) {
+        tot[0] += 1; tot[1] += g.pts; tot[2] += g.reb; tot[3] += g.ast; tot[4] += g.tpm
+      }
+    }
+  }
+  if (!tot[0]) return null
+  const a = (v) => Math.round((v / tot[0]) * 10) / 10
+  return { games: tot[0], pts: a(tot[1]), reb: a(tot[2]), ast: a(tot[3]), tpm: a(tot[4]), pra: a(tot[1] + tot[2] + tot[3]) }
+}
+
+// Live runs of 3+ games, best line per stat.
+export function streaksFor(p, minRun = 3) {
+  const out = []
+  for (const s of STAT_KEYS) {
+    for (const line of [...relevantLines(p, s)].reverse()) {
+      const l = ladder(p, s, line)
+      if (l.run >= minRun) { out.push(l); break }
+    }
+  }
+  return out.sort((a, b) => b.run - a.run)
+}
+
+export const nextGame = (p) => DATA.games.find((g) => g.id === p.gameId) || null

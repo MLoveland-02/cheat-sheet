@@ -3,7 +3,7 @@
 // is run by hand now and then, not every day. This season's games come from live.json.
 //
 //   npm run career
-import { writeFileSync } from 'node:fs'
+import { writeFileSync, readFileSync } from 'node:fs'
 import { parseRoster, parseGamelog, parseSeasons, parseTeams, etDate } from './lib/espn.mjs'
 import { SITE, WEB, fetchJson, pool } from './lib/http.mjs'
 
@@ -15,7 +15,15 @@ const PREV = (mm >= 9 ? yy : yy - 1) // last completed season, ESPN-style (2026 
 console.log('Teams and rosters')
 const teams = parseTeams(await fetchJson(`${SITE}/teams`))
 const rosters = await pool(teams, (t) => fetchJson(`${SITE}/teams/${t.id}/roster`).then(parseRoster))
-const athletes = rosters.flat().filter((a) => a.years !== 0)
+// Keep what an earlier run already found; only fetch players still missing.
+let prior = {}
+try {
+  prior = JSON.parse(readFileSync(OUT, 'utf8')).players || {}
+} catch {
+  /* first run */
+}
+const allAthletes = rosters.flat().filter((a) => a.years !== 0)
+const athletes = allAthletes.filter((a) => !prior[a.id])
 console.log(`  ${athletes.length} players`)
 
 console.log('Career game logs (several minutes)')
@@ -31,7 +39,11 @@ const result = await pool(
       let rows = parseGamelog(first)
       for (const s of seasons) {
         if (s === PREV) continue
-        rows = rows.concat(parseGamelog(await fetchJson(`${WEB}/athletes/${a.id}/gamelog?season=${s}`)))
+        try {
+          rows = rows.concat(parseGamelog(await fetchJson(`${WEB}/athletes/${a.id}/gamelog?season=${s}`)))
+        } catch (e) {
+          console.warn(`  ${a.name} season ${s} skipped: ${e.message}`)
+        }
       }
       const byOpp = {}
       for (const r of rows) {
@@ -54,7 +66,7 @@ const result = await pool(
 )
 if (failed > athletes.length * 0.1) throw new Error(`${failed} of ${athletes.length} players failed. ESPN may be blocking this network.`)
 
-const players = Object.fromEntries(result.filter(Boolean).filter(([, o]) => Object.keys(o).length))
+const players = { ...prior, ...Object.fromEntries(result.filter(Boolean).filter(([, o]) => Object.keys(o).length)) }
 const out = { builtAt: new Date().toISOString(), through: PREV, fields: ['games', 'pts', 'reb', 'ast', 'tpm'], players }
 writeFileSync(OUT, JSON.stringify(out))
 console.log(`\nWrote src/data/career.json: ${Object.keys(players).length} players, ${Math.round(JSON.stringify(out).length / 1024)} KB.`)
