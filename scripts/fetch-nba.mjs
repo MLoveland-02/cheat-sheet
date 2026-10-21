@@ -11,7 +11,8 @@
 //
 // Note: NBA's own feeds block cloud servers; ESPN's do not, so this also runs on GitHub Actions.
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
-import { parseScoreboard, parseRoster, parseGamelog, shortName, etDate, etTime } from './lib/espn.mjs'
+import { parseScoreboard, parseRoster, parseGamelog, parseBoxscore, shortName, etDate, etTime } from './lib/espn.mjs'
+import { SITE, WEB, fetchJson, pool as runPool } from './lib/http.mjs'
 
 const useCache = process.argv.includes('--cached')
 const CACHE = new URL('../.cache/', import.meta.url)
@@ -22,31 +23,7 @@ const MIN_GAMES = 10 // need at least this many games on record
 const MIN_MINUTES = 18 // average over the last 10 games; below this, props are rare
 const MAX_LOG = 120 // most recent games kept per player
 const CONCURRENCY = 6
-
-const SITE = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba'
-const WEB = 'https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba'
-// ESPN refuses requests that announce themselves as bots, so look like an ordinary client.
-const AGENTS = [
-  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-  'curl/8.5.0',
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-]
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
-
-async function fetchJson(url, tries = 3) {
-  let last
-  for (let i = 1; i <= tries; i++) {
-    try {
-      const res = await fetch(url, { headers: { 'User-Agent': AGENTS[(i - 1) % AGENTS.length], Accept: '*/*' }, signal: AbortSignal.timeout(45000) })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      return await res.json()
-    } catch (e) {
-      last = e
-      if (i < tries) await sleep(1500 * i)
-    }
-  }
-  throw new Error(`${url} failed: ${last.message}`)
-}
+const RESULTS = new URL('../src/data/results.json', import.meta.url)
 
 // Fetch with a small on-disk cache of the *parsed* result.
 async function cached(name, load) {
@@ -57,22 +34,61 @@ async function cached(name, load) {
   return value
 }
 
-async function pool(items, worker) {
-  const out = new Array(items.length)
-  let next = 0
-  await Promise.all(
-    Array.from({ length: CONCURRENCY }, async () => {
-      while (next < items.length) {
-        const i = next++
-        out[i] = await worker(items[i], i)
+const pool = (items, worker) => runPool(items, worker, CONCURRENCY)
+
+const todayET = etDate(new Date())
+
+// ---- 0. Final box scores, so picks can be graded --------------------------
+// Keeps the last 3 weeks of finished games in src/data/results.json:
+//   games: { gameId: 'YYYY-MM-DD' }  days: { 'YYYY-MM-DD': { playerId: [min, pts, reb, ast, 3pm] } }
+async function updateResults() {
+  let res = { updatedAt: null, games: {}, days: {} }
+  if (existsSync(RESULTS)) {
+    try {
+      res = JSON.parse(readFileSync(RESULTS, 'utf8'))
+    } catch {
+      /* start fresh */
+    }
+  }
+  const finals = []
+  for (let back = 0; back <= 3; back++) {
+    const d = new Date(Date.parse(`${todayET}T12:00:00Z`) - back * 86400000).toISOString().slice(0, 10)
+    try {
+      const sb = await fetchJson(`${SITE}/scoreboard?dates=${d.replace(/-/g, '')}`)
+      for (const ev of sb.events || []) {
+        if (ev.status?.type?.state === 'post' && !res.games[ev.id]) finals.push({ id: String(ev.id), date: etDate(ev.date) })
       }
-    }),
-  )
-  return out
+    } catch (e) {
+      console.warn(`  scoreboard ${d}: ${e.message}`)
+    }
+  }
+  await runPool(finals, async (f) => {
+    try {
+      const box = parseBoxscore(await fetchJson(`${SITE}/summary?event=${f.id}`))
+      const day = (res.days[f.date] ||= {})
+      for (const b of box) day[b.id] = [b.min, b.pts, b.reb, b.ast, b.tpm]
+      res.games[f.id] = f.date
+    } catch (e) {
+      console.warn(`  box score ${f.id}: ${e.message}`)
+    }
+  }, 4)
+  const cutoff = new Date(Date.parse(`${todayET}T12:00:00Z`) - 21 * 86400000).toISOString().slice(0, 10)
+  for (const d of Object.keys(res.days)) if (d < cutoff) delete res.days[d]
+  for (const [g, d] of Object.entries(res.games)) if (d < cutoff) delete res.games[g]
+  res.updatedAt = new Date().toISOString()
+  writeFileSync(RESULTS, JSON.stringify(res))
+  console.log(`  ${finals.length} new final games; ${Object.keys(res.games).length} on file`)
+}
+if (!useCache) {
+  console.log('Results')
+  try {
+    await updateResults()
+  } catch (e) {
+    console.warn(`  results step skipped: ${e.message}`)
+  }
 }
 
 // ---- 1. The slate ----------------------------------------------------------
-const todayET = etDate(new Date())
 const [yy, mm] = todayET.split('-').map(Number)
 const startYear = mm >= 9 ? yy : yy - 1 // season 2026-27 starts in autumn 2026
 const PREV = startYear // ESPN names a season by the year it ends: 2026 = 2025-26
@@ -96,7 +112,7 @@ const teamInfo = new Map() // team id -> { tri, gameId, home, opp }
 const games = slate.map((g) => {
   teamInfo.set(g.home.id, { tri: g.home.tri, gameId: g.id, home: true, opp: g.away.tri })
   teamInfo.set(g.away.id, { tri: g.away.tri, gameId: g.id, home: false, opp: g.home.tri })
-  return { id: g.id, away: g.away.tri, home: g.home.tri, time: `${etTime(g.date)} ET` }
+  return { id: g.id, away: g.away.tri, home: g.home.tri, time: `${etTime(g.date)} ET`, start: g.date }
 })
 
 // ---- 2. Rosters -------------------------------------------------------------
