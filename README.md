@@ -46,6 +46,10 @@ git add src/data/live.json && git commit -m "Update data" && git push
 
 - Oddities tab: the daily job compares every box-score line with the player's previous 20 games and writes the out-of-character ones (big nights from quiet players, stinkers from stars) to `src/data/freaks.json`. The one-liners are written in `src/lib/freaks.js`.
 
+## Photos and badges
+
+Off by default, because player photos and team logos need a licence before launch. The app shows a faceless grey head and plain team abbreviations. For a private demo, build with `VITE_SHOW_IMAGES=true` (in Cloudflare: Settings, Variables and Secrets, build variable) to show ESPN headshots and logos.
+
 ## Roadmap
 
 1. Real NBA data pipeline (nightly job writing `sample.json`-shaped data)

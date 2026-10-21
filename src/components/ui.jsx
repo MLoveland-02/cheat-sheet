@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { SHOW_IMAGES } from '../lib/config'
 import { STATS, STAT_KEYS, SPANS, RELS, relLabel, spanLabel, spanNote, tierOf, pct, matchup, runLabel, vsOpponent, streaksFor, nextGame, DATA } from '../lib/stats'
 import { useRoute } from '../lib/hooks'
 
@@ -185,12 +186,35 @@ const misses = (hits) => hits.filter((h) => !h).length
 
 // One ranked prop: player, line, last-10 ticks, and the headline number.
 // mode "rate" shows the hit rate; mode "run" shows the current streak.
-const initials = (n) => n.replace(/\./g, '').split(' ').filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
+// Faceless, shaded grey head: stands in for a photo (and for photos that fail to load).
+function Head() {
+  return (
+    <svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="ava-h" cx="38%" cy="30%" r="75%">
+          <stop offset="0" stopColor="#6f7b7e" />
+          <stop offset="0.55" stopColor="#3f4a4d" />
+          <stop offset="1" stopColor="#232c2f" />
+        </radialGradient>
+        <linearGradient id="ava-b" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4a5659" />
+          <stop offset="1" stopColor="#262f32" />
+        </linearGradient>
+      </defs>
+      <path d="M5 49c0-10 8-15 19-15s19 5 19 15z" fill="url(#ava-b)" />
+      <ellipse cx="24" cy="33" rx="5" ry="4" fill="#2e383b" />
+      <circle cx="24" cy="19" r="10.5" fill="url(#ava-h)" />
+      <ellipse cx="20.5" cy="14.5" rx="3.6" ry="2.4" fill="#fff" opacity="0.14" />
+    </svg>
+  )
+}
+
 export function Avatar({ p, size = 44 }) {
   const [bad, setBad] = useState(false)
+  const showPhoto = SHOW_IMAGES && p.photo && !bad
   return (
-    <span className="ava" style={{ width: size, height: size, fontSize: size * 0.34 }} aria-hidden="true">
-      {p.photo && !bad ? <img src={p.photo} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBad(true)} /> : initials(p.name)}
+    <span className="ava" style={{ width: size, height: size }} aria-hidden="true">
+      {showPhoto ? <img src={p.photo} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBad(true)} /> : <Head />}
     </span>
   )
 }

@@ -3,10 +3,12 @@ import { DATA, STATS, avgOf, bestLine, ladder, relevantLines, tierOf, pct, insig
 import { useState } from 'react'
 import { usePicks } from '../lib/hooks'
 import { teamColor, teamLogo } from '../lib/teams'
+import { SHOW_IMAGES } from '../lib/config'
 import { makePick, pickId, isLocked } from '../lib/picks'
 
 function Badge({ tri, style }) {
   const [ok, setOk] = useState(false)
+  if (!SHOW_IMAGES) return <span className="badge txt" style={style} aria-hidden="true">{tri}</span>
   return (
     <span className="badge" style={{ ...style, visibility: ok ? 'visible' : 'hidden' }} aria-hidden="true">
       <img src={teamLogo(tri)} alt="" referrerPolicy="no-referrer" onLoad={() => setOk(true)} />
@@ -135,7 +137,7 @@ export default function Player({ id, stat }) {
           {vals.map((v, i) => {
             const g = games[i]
             const h = Math.max(2, (v / max) * BAR)
-            const inside = h >= 28
+            const inside = h >= (SHOW_IMAGES ? 28 : 22)
             return (
               <i key={i} className={hits[i] ? '' : 'miss'} style={{ height: `${h}px`, background: hits[i] ? teamColor(g?.opp) : `color-mix(in srgb, ${teamColor(g?.opp)} 35%, transparent)` }} title={g ? `${g.home ? 'vs' : '@'} ${g.opp}` : undefined}>
                 {g && <Badge tri={g.opp} style={inside ? { bottom: 4 } : { bottom: h + 4 }} />}
@@ -148,7 +150,7 @@ export default function Player({ id, stat }) {
             <span key={i} className={hits[i] ? '' : 'm'}>{v}</span>
           ))}
         </div>
-        <div className="small muted" style={{ marginTop: 8 }}>Bar colour and badge show the opponent. Faded bars missed the line.</div>
+        <div className="small muted" style={{ marginTop: 8 }}>Bar colour and label show the opponent. Faded bars missed the line.</div>
       </div>
 
       )}
