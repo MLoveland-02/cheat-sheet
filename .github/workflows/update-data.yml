@@ -4,8 +4,6 @@ name: Update data
 # NBA's feeds sometimes block cloud servers. If this fails, the site simply keeps
 # the last data. Run `npm run data` on your own computer instead.
 on:
-  schedule:
-    - cron: '0 9 * * *'
   workflow_dispatch:
 
 permissions:

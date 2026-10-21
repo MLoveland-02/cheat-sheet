@@ -1,0 +1,38 @@
+name: Probe data hosts
+
+# One-off check of which data hosts GitHub's servers can reach. Writes probe.txt.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe
+        run: |
+          UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+          probe() {
+            echo "=== $1" >> probe.txt
+            curl -sS -m 20 -A "$UA" -H "Referer: https://www.nba.com/" -H "Origin: https://www.nba.com" -H "x-nba-stats-origin: stats" -H "x-nba-stats-token: true" -o body.tmp -w "status=%{http_code} bytes=%{size_download} time=%{time_total}\n" "$1" >> probe.txt 2>&1 || echo "curl failed: $?" >> probe.txt
+            head -c 300 body.tmp >> probe.txt 2>/dev/null; echo >> probe.txt; rm -f body.tmp
+          }
+          : > probe.txt
+          probe "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json"
+          probe "https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json"
+          probe "https://stats.nba.com/stats/leaguegamelog?Counter=0&DateFrom=&DateTo=&Direction=ASC&LeagueID=00&PlayerOrTeam=P&Season=2025-26&SeasonType=Regular%20Season&Sorter=DATE"
+          probe "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"
+          probe "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams"
+          probe "https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3202/gamelog"
+          probe "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/athletes?limit=5"
+          probe "https://api.balldontlie.io/v1/players?per_page=1"
+          probe "https://www.basketball-reference.com/leagues/NBA_2026_games.html"
+      - name: Save result
+        run: |
+          git config user.name "lander-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add probe.txt
+          git commit -m "Probe results" && git push
