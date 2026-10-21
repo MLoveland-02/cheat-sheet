@@ -3,6 +3,9 @@
 // ESPN abbreviates a few teams differently from the NBA.
 const TEAM_FIX = { GS: 'GSW', NY: 'NYK', SA: 'SAS', NO: 'NOP', UTAH: 'UTA', WSH: 'WAS', NJ: 'BKN', NOH: 'NOP', NOK: 'NOP', SEA: 'OKC', VAN: 'MEM' }
 export const tri = (abbr) => TEAM_FIX[abbr] || abbr
+// The 30 NBA teams. ESPN files the All-Star Game and Rising Stars under "regular season" with made-up opponents
+// (STRIPES, STARS, WORLD...). Those are exhibitions, so they never count towards hit rates.
+export const NBA_TEAMS = new Set('ATL BOS BKN CHA CHI CLE DAL DEN DET GSW HOU IND LAC LAL MEM MIA MIL MIN NOP NYK OKC ORL PHI PHX POR SAC SAS TOR UTA WAS'.split(' '))
 
 const etDateFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' })
 const etTimeFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hour12: false })
@@ -75,7 +78,7 @@ export function parseGamelog(json) {
       }
     }
   }
-  return rows.sort((a, b) => a.date.localeCompare(b.date))
+  return rows.filter((r) => NBA_TEAMS.has(r.opp)).sort((a, b) => a.date.localeCompare(b.date))
 }
 
 export const shortName = (full) => {

@@ -75,7 +75,14 @@ export function Screen({ back, right, children }) {
   )
 }
 
-export const Legal = ({ children }) => <p className="legal">{children || 'Stats only. Not betting advice. 18+ only. Gamble responsibly.'}</p>
+export const Legal = ({ children }) => (
+  <p className="legal">
+    {children || 'Stats only. Not betting advice. 18+ only. Gamble responsibly.'}{' '}
+    <a href="#/legal/terms" style={{ textDecoration: 'underline', textUnderlineOffset: 2 }}>Terms</a>
+    {' · '}
+    <a href="#/legal/privacy" style={{ textDecoration: 'underline', textUnderlineOffset: 2 }}>Privacy</a>
+  </p>
+)
 
 export function StatTabs({ value, onChange, all = true, label = 'Stat' }) {
   const items = all ? ['all', ...STAT_KEYS] : STAT_KEYS

@@ -7,6 +7,7 @@ import Games from './pages/Games'
 import Notes from './pages/Notes'
 import Saved from './pages/Saved'
 import Oddities from './pages/Oddities'
+import LegalPage from './pages/LegalPage'
 
 export default function App() {
   const { parts, q } = useRoute()
@@ -19,6 +20,7 @@ export default function App() {
     case 'notes': return <Notes key={arg || 'all'} playerId={arg} />
     case 'saved': return <Saved />
     case 'oddities': return <Oddities />
+    case 'legal': return <LegalPage which={arg === 'privacy' ? 'privacy' : 'terms'} />
     default: return <Tonight />
   }
 }

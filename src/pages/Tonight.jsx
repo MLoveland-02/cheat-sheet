@@ -18,6 +18,10 @@ export default function Tonight() {
   const shown = open ? list : list.slice(0, SHOW)
   const rest = list.length - shown.length
 
+  const y = Number(DATA.slateDate.slice(0, 4)) - (Number(DATA.slateDate.slice(5, 7)) < 8 ? 1 : 0)
+  const seasonStart = `${y}-08-01`
+  const played = DATA.players.map((p) => p.log.filter((g) => g.date >= seasonStart).length).sort((a, b) => a - b)
+  const earlySeason = played.length > 0 && played[played.length >> 1] < 10
   return (
     <Screen right={`NBA · ${DATA.label}`}>
       <div className="hero">
@@ -25,6 +29,7 @@ export default function Tonight() {
         <div>
           <div className="hero-title">props landing {Math.round(tier * 100)}% or better</div>
           <div className="hero-sub">{span === 0 ? `Whole season, ${total} games.` : `Last ${span} games.`} {DATA.games.length} games on the slate.</div>
+          {earlySeason && <div className="hero-sub" style={{ marginTop: 4 }}>New season: most of these games are from last season.</div>}
         </div>
       </div>
 

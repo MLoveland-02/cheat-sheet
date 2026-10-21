@@ -61,3 +61,8 @@ Off by default, because player photos and team logos need a licence before launc
 
 ## Data loading
 Runtime data lives in `public/data/` and is fetched by the browser, not bundled: `live.json` (and the tiny `bench.json`) load before the app starts; `career.json`, `freaks.json` and `results.json` load only when the "i" panel, Oddities or My Sheet needs them. `scripts/state/starters.json` is job state and is not served. See `src/lib/data.js`.
+
+## Launch notes
+- ESPN lists the All-Star Game and Rising Stars as regular season with made-up opponents. `parseGamelog` drops any game whose opponent is not one of the 30 NBA teams (`NBA_TEAMS` in `scripts/lib/espn.mjs`).
+- Link preview and icons are in `public/` (`og.png`, `icon-*.png`, `apple-touch-icon.png`); the meta tags in `index.html` use the full site address, so update them if the domain changes.
+- Terms and Privacy live at `#/legal/terms` and `#/legal/privacy` (`src/pages/LegalPage.jsx`). Have them reviewed before a wide public launch.
