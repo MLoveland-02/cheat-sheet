@@ -27,6 +27,18 @@ Connect this repo in the Cloudflare dashboard (Workers & Pages, Create, Import a
 - A line is only listed if it is at least 80% of the player's 20-game average and was cleared at least once.
 - Real data must be emitted in the same shape as `sample.json`; the app won't need to change.
 
+## Real data
+
+```
+npm run data              # fetch NBA schedule + last two seasons of player logs
+npm run data -- --cached  # reuse the last download
+git add src/data/live.json && git commit -m "Update data" && git push
+```
+
+- Writes `src/data/live.json`. If that file exists the app uses it, otherwise it falls back to the sample data.
+- Run it from a home or office connection. NBA's feeds often block cloud servers, so a GitHub Action may not work.
+- Not in the feed yet: positions, injuries, headshots (the `personId` field is kept for them).
+
 ## Roadmap
 
 1. Real NBA data pipeline (nightly job writing `sample.json`-shaped data)

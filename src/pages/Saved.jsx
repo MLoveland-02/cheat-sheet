@@ -12,7 +12,7 @@ export default function Saved() {
     })
     .filter(Boolean)
   return (
-    <Screen right="NBA · Sample data">
+    <Screen right={`NBA · ${DATA.label}`}>
       <div style={{ padding: '16px 0 12px' }}>
         <h1 className="disp" style={{ fontSize: 64, margin: 0 }}>MY SHEET</h1>
         <div className="small muted" style={{ marginTop: 10 }}>Saved on this device only. Accounts will sync this later.</div>

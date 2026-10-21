@@ -17,12 +17,12 @@ export default function Tonight() {
   const rest = list.length - shown.length
 
   return (
-    <Screen right="NBA · Sample data">
+    <Screen right={`NBA · ${DATA.label}`}>
       <div className="hero">
         <div className="hero-num disp">{list.length}</div>
         <div>
           <div className="hero-title">props landing {Math.round(tier * 100)}% or better</div>
-          <div className="hero-sub">{span === 0 ? `Whole season, ${total} games.` : `Last ${span} games.`} {DATA.games.length} games on the sample slate.</div>
+          <div className="hero-sub">{span === 0 ? `Whole season, ${total} games.` : `Last ${span} games.`} {DATA.games.length} games on the slate.</div>
         </div>
       </div>
 

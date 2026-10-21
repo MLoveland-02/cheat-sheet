@@ -50,7 +50,7 @@ export default function Player({ id, stat }) {
       <div style={{ padding: '16px 0 12px' }}>
         <h1 className="disp" style={{ fontSize: 64, margin: 0, textTransform: 'uppercase' }}>{p.name}</h1>
         <div style={{ fontSize: 15, fontWeight: 600, marginTop: 10 }}>
-          {p.team} · {p.pos} · Tonight {p.home ? `vs ${p.opp}, home` : `@ ${p.opp}, away`}
+          {[p.team, p.pos].filter(Boolean).join(' · ')} · Tonight {p.home ? `vs ${p.opp}, home` : `@ ${p.opp}, away`}
         </div>
         <div className="small muted" style={{ marginTop: 2 }}>
           {p.minutes} min average · {p.restDays === 0 ? 'Back-to-back' : `${p.restDays} ${p.restDays === 1 ? 'day' : 'days'} rest`}

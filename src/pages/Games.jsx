@@ -12,7 +12,7 @@ function strongest(p) {
 
 export default function Games() {
   return (
-    <Screen back={{ href: '#/tonight', label: 'Tonight' }} right="NBA · Sample data">
+    <Screen back={{ href: '#/tonight', label: 'Tonight' }} right={`NBA · ${DATA.label}`}>
       <h1 className="page-title disp" style={{ margin: 0 }}>GAMES</h1>
       {DATA.games.map((g) => {
         const ps = DATA.players.filter((p) => p.gameId === g.id)

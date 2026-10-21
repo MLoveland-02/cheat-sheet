@@ -62,7 +62,7 @@ export default function Notes({ playerId }) {
   const list = player ? DATA.notes.filter((n) => n.playerId === player.id) : DATA.notes
   const sorted = [...list].sort((a, b) => b.votes - a.votes)
   return (
-    <Screen back={player ? { href: `#/player/${player.id}`, label: player.name } : undefined} right={player ? `${player.team} · NBA` : 'NBA · Sample data'}>
+    <Screen back={player ? { href: `#/player/${player.id}`, label: player.name } : undefined} right={player ? `${player.team} · NBA` : `NBA · ${DATA.label}`}>
       <div style={{ padding: '16px 0 12px' }}>
         <h1 className="disp" style={{ fontSize: 64, margin: 0 }}>NOTES</h1>
         <div className="small muted" style={{ marginTop: 10 }}>
@@ -73,7 +73,7 @@ export default function Notes({ playerId }) {
         Community notes are user opinions and observations only. They are not verified, not betting advice, and not a guarantee of any result. 18+ only. Gamble responsibly.
       </p>
       {sorted.length === 0 ? (
-        <p className="empty">No notes on this player yet.</p>
+        <p className="empty">{player ? 'No notes on this player yet.' : 'No notes yet. Community notes open once accounts are live.'}</p>
       ) : (
         <div style={{ borderBottom: '1px solid var(--rule)' }}>
           {sorted.map((n) => (

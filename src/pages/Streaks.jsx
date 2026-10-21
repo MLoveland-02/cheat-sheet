@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Screen, Legal, StatTabs, PropRow, TierKey } from '../components/ui'
-import { streakProps } from '../lib/stats'
+import { DATA, streakProps } from '../lib/stats'
 
 export default function Streaks() {
   const [stat, setStat] = useState('all')
   const list = streakProps(5, stat)
   return (
-    <Screen right="NBA · Sample data">
+    <Screen right={`NBA · ${DATA.label}`}>
       <div className="hero">
         <div className="hero-num disp">{list.length}</div>
         <div>

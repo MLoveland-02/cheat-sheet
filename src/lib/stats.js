@@ -1,6 +1,9 @@
-import data from '../data/sample.json'
+import sample from '../data/sample.json'
 
-export const DATA = data
+// scripts/fetch-nba.mjs writes src/data/live.json. If it exists, the app uses it.
+const liveFiles = import.meta.glob('../data/live.json', { eager: true })
+const live = Object.values(liveFiles)[0]?.default
+export const DATA = live && live.players && live.players.length ? live : sample
 export const TIERS = [0.6, 0.7, 0.8, 0.9, 1]
 export const STATS = {
   pts: { label: 'PTS', lines: [10, 15, 20, 25, 30, 35] },
@@ -83,7 +86,13 @@ function sortProps(list) {
   return list.sort((a, b) => b.l.w.r - a.l.w.r || b.l.run - a.l.run || a.p.name.localeCompare(b.p.name))
 }
 
+const propsCache = new Map()
 export function allProps(threshold, statFilter = 'all', span = 10) {
+  const ck = `${threshold}|${statFilter}|${span}`
+  if (!propsCache.has(ck)) propsCache.set(ck, computeProps(threshold, statFilter, span))
+  return propsCache.get(ck)
+}
+function computeProps(threshold, statFilter, span) {
   const keys = statFilter === 'all' ? STAT_KEYS : [statFilter]
   const out = []
   for (const p of DATA.players) {

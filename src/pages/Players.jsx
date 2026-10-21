@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Screen, Legal } from '../components/ui'
 import { DATA, STAT_KEYS, STATS, bestLine, tierOf, pct, matchup } from '../lib/stats'
 
@@ -12,10 +13,24 @@ function strongest(p) {
 }
 
 export default function Players() {
-  const list = [...DATA.players].sort((a, b) => a.name.localeCompare(b.name))
+  const [q, setQ] = useState('')
+  const needle = q.trim().toLowerCase()
+  const list = [...DATA.players]
+    .filter((p) => !needle || `${p.name} ${p.team}`.toLowerCase().includes(needle))
+    .sort((a, b) => a.name.localeCompare(b.name))
   return (
-    <Screen right="NBA · Sample data">
+    <Screen right={`NBA · ${DATA.label}`}>
       <h1 className="page-title disp" style={{ margin: 0 }}>PLAYERS</h1>
+      <input
+        className="search"
+        type="search"
+        inputMode="search"
+        placeholder="Search players or teams"
+        aria-label="Search players or teams"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+      />
+      {list.length === 0 && <p className="empty">No players match "{q}".</p>}
       <div className="rows" style={{ borderTop: '1px solid var(--rule)' }}>
         {list.map((p) => {
           const b = strongest(p)
@@ -25,7 +40,7 @@ export default function Players() {
               <div>
                 <div className="a">{p.name}</div>
                 <div className="b">
-                  {matchup(p)} · {p.pos}
+                  {[matchup(p), p.pos].filter(Boolean).join(' · ')}
                   {b ? ` · best ${b.line}+ ${STATS[b.stat].label}` : ' · nothing at 60%+'}
                 </div>
               </div>
