@@ -1,0 +1,35 @@
+name: Probe samples
+
+# One-off helper: downloads sample ESPN responses into fixtures/ so parsers can be built against real data.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download samples
+        run: |
+          set +e
+          mkdir -p fixtures
+          UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+          B=https://site.api.espn.com/apis/site/v2/sports/basketball/nba
+          W=https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba
+          : > fixtures/log.txt
+          get() { curl -sS -m 40 -A "$UA" -o "fixtures/$1.json" -w "$1 %{http_code} %{size_download}\n" "$2" >> fixtures/log.txt 2>&1 || echo "$1 failed $?" >> fixtures/log.txt; }
+          get summary-401869397 "$B/summary?event=401869397"
+          get teams "$B/teams"
+          get gamelog-2012 "$W/athletes/3202/gamelog?season=2012"
+          get scoreboard-1020 "$B/scoreboard?dates=20261020"
+          get scoreboard-1019 "$B/scoreboard?dates=20261019"
+          get scoreboard-0410 "$B/scoreboard?dates=20260410"
+      - name: Save result
+        run: |
+          git config user.name "lander-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add fixtures
+          git commit -m "ESPN sample responses (2)" && git push
