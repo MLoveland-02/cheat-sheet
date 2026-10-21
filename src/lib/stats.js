@@ -10,11 +10,11 @@ export const CAREER = Object.values(careerFiles)[0]?.default || null
 
 export const TIERS = [0.6, 0.7, 0.8, 0.9, 1]
 export const STATS = {
-  pts: { label: 'PTS', lines: [10, 15, 20, 25, 30, 35] },
-  reb: { label: 'REB', lines: [4, 6, 8, 10, 12, 14] },
+  pts: { label: 'PTS', lines: [5, 8, 10, 15, 20, 25, 30, 35] },
+  reb: { label: 'REB', lines: [3, 4, 6, 8, 10, 12, 14] },
   ast: { label: 'AST', lines: [3, 4, 5, 6, 8, 10, 12] },
   tpm: { label: '3PM', lines: [2, 3, 4, 5, 6] },
-  pra: { label: 'PRA', lines: [20, 25, 30, 35, 40, 45, 50] },
+  pra: { label: 'PRA', lines: [10, 15, 20, 25, 30, 35, 40, 45, 50] },
 }
 export const STAT_KEYS = Object.keys(STATS)
 
