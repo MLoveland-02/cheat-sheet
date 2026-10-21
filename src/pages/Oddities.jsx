@@ -1,5 +1,5 @@
 import { Screen, Legal, Avatar, InfoButton, BenchTag } from '../components/ui'
-import { DATA, infoPlayer } from '../lib/stats'
+import { DATA, infoPlayer, updatedLabel } from '../lib/stats'
 import { useState } from 'react'
 import { useLoaded } from '../lib/hooks'
 import { loadFreaks } from '../lib/data'
@@ -13,7 +13,7 @@ export default function Oddities() {
   const regs = regulars()
   const days = [...new Set((FREAKS || []).map((f) => f.date))].sort().reverse()
   return (
-    <Screen right={`NBA · ${DATA.label}`}>
+    <Screen right={`NBA · ${updatedLabel()}`}>
       <div style={{ padding: '16px 0 12px' }}>
         <h1 className="disp page-title" style={{ margin: 0 }}>ODDITIES</h1>
         <div className="small muted" style={{ marginTop: 10 }}>

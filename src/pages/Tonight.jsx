@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Screen, Legal, StatTabs, SpanTabs, RelTabs, RoleTabs, Filters, PropRow, TierKey, Arrow } from '../components/ui'
-import { DATA, TIERS, allProps, relLabel, roleLabel } from '../lib/stats'
+import { DATA, TIERS, allProps, relLabel, roleLabel, updatedLabel } from '../lib/stats'
 
 const SHOW = 5
 
@@ -23,7 +23,7 @@ export default function Tonight() {
   const played = DATA.players.map((p) => p.log.filter((g) => g.date >= seasonStart).length).sort((a, b) => a - b)
   const earlySeason = played.length > 0 && played[played.length >> 1] < 10
   return (
-    <Screen right={`NBA · ${DATA.label}`}>
+    <Screen right={`NBA · ${updatedLabel()}`}>
       <div className="hero">
         <div className="hero-num disp">{list.length}</div>
         <div>

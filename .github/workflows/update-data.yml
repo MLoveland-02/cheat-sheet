@@ -1,15 +1,20 @@
 name: Update data
 
-# Runs every morning (about 10-11am Swiss time) and can be started by hand
-# (Actions tab, Update data, Run workflow). Fetches fresh stats and pushes them,
-# which makes Cloudflare redeploy the site.
+# Runs through the day so injuries and late scratches stay fresh (UTC hours:
+# 06 and 09 pick up final box scores, 13 to 00 cover the US game-day afternoon and evening)
+# and can be started by hand (Actions tab, Update data, Run workflow). Fetches fresh stats and pushes
+# them, which makes Cloudflare redeploy the site.
 on:
   schedule:
-    - cron: '0 9 * * *'
+    - cron: '0 6,9,13,16,18,20,22,0 * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
 
 jobs:
   update:

@@ -1,5 +1,5 @@
 import { Screen, Legal, Avatar, InfoButton, BenchTag } from '../components/ui'
-import { DATA, STAT_KEYS, STATS, bestLine, tierOf, pct, displayName } from '../lib/stats'
+import { DATA, STAT_KEYS, STATS, bestLine, tierOf, pct, displayName, updatedLabel } from '../lib/stats'
 
 function strongest(p) {
   let best = null
@@ -12,7 +12,7 @@ function strongest(p) {
 
 export default function Games() {
   return (
-    <Screen back={{ href: '#/tonight', label: 'Tonight' }} right={`NBA · ${DATA.label}`}>
+    <Screen back={{ href: '#/tonight', label: 'Tonight' }} right={`NBA · ${updatedLabel()}`}>
       <h1 className="page-title disp" style={{ margin: 0 }}>GAMES</h1>
       {DATA.games.map((g) => {
         const ps = DATA.players.filter((p) => p.gameId === g.id)

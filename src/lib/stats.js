@@ -1,6 +1,15 @@
 import { DATA, BENCH } from './data'
 export { DATA }
 
+// Header label: when the data was last refreshed, in the viewer's own time.
+export function updatedLabel() {
+  if (DATA.isSample) return 'Sample data'
+  const d = DATA.generatedAt ? new Date(DATA.generatedAt) : null
+  if (!d || Number.isNaN(d.getTime())) return DATA.label
+  const t = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })
+  return d.toDateString() === new Date().toDateString() ? `Updated ${t}` : `Updated ${d.toLocaleDateString([], { weekday: 'short' })} ${t}`
+}
+
 export const TIERS = [0.6, 0.7, 0.8, 0.9, 1]
 export const STATS = {
   pts: { label: 'PTS', lines: [5, 8, 10, 15, 20, 25, 30, 35] },

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Screen } from '../components/ui'
-import { DATA } from '../lib/stats'
+import { DATA, updatedLabel } from '../lib/stats'
 
 const Check = () => (
   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -62,7 +62,7 @@ export default function Notes({ playerId }) {
   const list = player ? DATA.notes.filter((n) => n.playerId === player.id) : DATA.notes
   const sorted = [...list].sort((a, b) => b.votes - a.votes)
   return (
-    <Screen back={player ? { href: `#/player/${player.id}`, label: player.name } : undefined} right={player ? `${player.team} · NBA` : `NBA · ${DATA.label}`}>
+    <Screen back={player ? { href: `#/player/${player.id}`, label: player.name } : undefined} right={player ? `${player.team} · NBA` : `NBA · ${updatedLabel()}`}>
       <div style={{ padding: '16px 0 12px' }}>
         <h1 className="disp" style={{ fontSize: 64, margin: 0 }}>NOTES</h1>
         <div className="small muted" style={{ marginTop: 10 }}>

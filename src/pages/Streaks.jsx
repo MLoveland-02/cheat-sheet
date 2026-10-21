@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Screen, Legal, StatTabs, RelTabs, RoleTabs, Filters, PropRow, TierKey } from '../components/ui'
-import { DATA, streakProps, relLabel } from '../lib/stats'
+import { DATA, streakProps, relLabel, updatedLabel } from '../lib/stats'
 
 export default function Streaks() {
   const [stat, setStat] = useState('all')
@@ -8,7 +8,7 @@ export default function Streaks() {
   const [role, setRole] = useState('all')
   const list = streakProps(5, stat, rel, role)
   return (
-    <Screen right={`NBA · ${DATA.label}`}>
+    <Screen right={`NBA · ${updatedLabel()}`}>
       <div className="hero">
         <div className="hero-num disp">{list.length}</div>
         <div>

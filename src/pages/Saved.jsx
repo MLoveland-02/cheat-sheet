@@ -1,5 +1,5 @@
 import { Screen, Legal, Avatar, InfoButton } from '../components/ui'
-import { DATA, STATS, infoPlayer } from '../lib/stats'
+import { DATA, STATS, infoPlayer, updatedLabel } from '../lib/stats'
 import { usePicks, useLoaded } from '../lib/hooks'
 import { loadResults } from '../lib/data'
 import { gradePick, isLocked, pickLabel } from '../lib/picks'
@@ -43,7 +43,7 @@ export default function Saved() {
   const days = [...new Set(done.map(({ k }) => k.slateDate))].sort().reverse()
 
   return (
-    <Screen right={`NBA · ${DATA.label}`}>
+    <Screen right={`NBA · ${updatedLabel()}`}>
       <div style={{ padding: '16px 0 12px' }}>
         <h1 className="disp" style={{ fontSize: 64, margin: 0 }}>MY SHEET</h1>
         {counted.length > 0 ? (

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Screen, Legal, Avatar, InfoButton, BenchTag } from '../components/ui'
-import { DATA, STAT_KEYS, STATS, bestLine, tierOf, pct, matchup, displayName } from '../lib/stats'
+import { DATA, STAT_KEYS, STATS, bestLine, tierOf, pct, matchup, displayName, updatedLabel } from '../lib/stats'
 
 // A player's single strongest prop across all stats, for the list.
 function strongest(p) {
@@ -19,7 +19,7 @@ export default function Players() {
     .filter((p) => !needle || `${p.name} ${p.full || ''} ${p.team}`.toLowerCase().includes(needle))
     .sort((a, b) => a.name.localeCompare(b.name))
   return (
-    <Screen right={`NBA · ${DATA.label}`}>
+    <Screen right={`NBA · ${updatedLabel()}`}>
       <h1 className="page-title disp" style={{ margin: 0 }}>PLAYERS</h1>
       <input
         className="search"
