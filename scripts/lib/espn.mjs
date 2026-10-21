@@ -1,7 +1,7 @@
 // Parsers for ESPN's public NBA feeds. Pure functions, so they can be tested against saved responses.
 
 // ESPN abbreviates a few teams differently from the NBA.
-const TEAM_FIX = { GS: 'GSW', NY: 'NYK', SA: 'SAS', NO: 'NOP', UTAH: 'UTA', WSH: 'WAS' }
+const TEAM_FIX = { GS: 'GSW', NY: 'NYK', SA: 'SAS', NO: 'NOP', UTAH: 'UTA', WSH: 'WAS', NJ: 'BKN', NOH: 'NOP', NOK: 'NOP', SEA: 'OKC', VAN: 'MEM' }
 export const tri = (abbr) => TEAM_FIX[abbr] || abbr
 
 const etDateFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' })
@@ -78,4 +78,45 @@ export function parseGamelog(json) {
 export const shortName = (full) => {
   const p = String(full).trim().split(/\s+/)
   return p.length < 2 ? full : `${p[0][0]}. ${p.slice(1).join(' ')}`
+}
+
+// Teams list -> [{ id, tri }]
+export function parseTeams(json) {
+  const teams = json?.sports?.[0]?.leagues?.[0]?.teams
+  if (!Array.isArray(teams)) throw new Error('Teams list not in expected format.')
+  return teams.map((t) => ({ id: String(t.team.id), tri: tri(t.team.abbreviation) }))
+}
+
+// Seasons a player has played, from the game log's season filter. ESPN names a season by the year it ends.
+export function parseSeasons(json) {
+  const f = (json?.filters || []).find((x) => x.name === 'season')
+  return f ? f.options.map((o) => Number(o.value)).filter(Number.isFinite) : []
+}
+
+// Final box score -> one row per player who played: { id, min, pts, reb, ast, tpm }
+export function parseBoxscore(json) {
+  const teams = json?.boxscore?.players
+  if (!Array.isArray(teams)) throw new Error('Box score not in expected format.')
+  const out = []
+  for (const t of teams) {
+    const grp = t.statistics?.[0]
+    if (!grp) continue
+    const idx = (l) => grp.labels.indexOf(l)
+    const I = { min: idx('MIN'), pts: idx('PTS'), tpt: idx('3PT'), reb: idx('REB'), ast: idx('AST') }
+    if (Object.values(I).some((v) => v < 0)) throw new Error(`Box score columns missing. Labels: ${grp.labels.join(', ')}`)
+    for (const a of grp.athletes || []) {
+      if (a.didNotPlay || !a.stats?.length) continue
+      const min = Number(a.stats[I.min])
+      if (!(min > 0)) continue
+      out.push({
+        id: String(a.athlete.id),
+        min: Math.round(min),
+        pts: Number(a.stats[I.pts]) || 0,
+        reb: Number(a.stats[I.reb]) || 0,
+        ast: Number(a.stats[I.ast]) || 0,
+        tpm: Number(String(a.stats[I.tpt]).split('-')[0]) || 0,
+      })
+    }
+  }
+  return out
 }
