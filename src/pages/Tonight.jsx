@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Screen, Legal, StatTabs, SpanTabs, RelTabs, PropRow, TierKey, Arrow } from '../components/ui'
-import { DATA, TIERS, allProps } from '../lib/stats'
+import { Screen, Legal, StatTabs, SpanTabs, RelTabs, Filters, PropRow, TierKey, Arrow } from '../components/ui'
+import { DATA, TIERS, allProps, relLabel } from '../lib/stats'
 
 const SHOW = 5
 
@@ -27,9 +27,14 @@ export default function Tonight() {
         </div>
       </div>
 
-      <SpanTabs value={span} onChange={(s) => { setSpan(s); setOpen(false) }} />
-
-      <RelTabs value={rel} onChange={(r) => { setRel(r); setOpen(false) }} />
+      <Filters
+        summary={`${span === 0 ? 'Season' : `Last ${span}`} · ${relLabel[rel]} lines`}
+        active={(span !== 10 ? 1 : 0) + (rel !== 'all' ? 1 : 0)}
+        onReset={() => { setSpan(10); setRel('all'); setOpen(false) }}
+      >
+        <SpanTabs value={span} onChange={(s) => { setSpan(s); setOpen(false) }} />
+        <RelTabs value={rel} onChange={(r) => { setRel(r); setOpen(false) }} />
+      </Filters>
 
       <div className="tiers" role="group" aria-label="Minimum hit rate">
         {TIERS.map((t) => (

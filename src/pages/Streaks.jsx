@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Screen, Legal, StatTabs, RelTabs, PropRow, TierKey } from '../components/ui'
-import { DATA, streakProps } from '../lib/stats'
+import { Screen, Legal, StatTabs, RelTabs, Filters, PropRow, TierKey } from '../components/ui'
+import { DATA, streakProps, relLabel } from '../lib/stats'
 
 export default function Streaks() {
   const [stat, setStat] = useState('all')
@@ -15,7 +15,9 @@ export default function Streaks() {
           <div className="hero-sub">Counted back through every game on record, not capped at a fixed window.</div>
         </div>
       </div>
-      <RelTabs value={rel} onChange={setRel} />
+      <Filters summary={`${relLabel[rel]} lines`} active={rel !== 'all' ? 1 : 0} onReset={() => setRel('all')}>
+        <RelTabs value={rel} onChange={setRel} />
+      </Filters>
       <StatTabs value={stat} onChange={setStat} />
       {list.length === 0 ? (
         <p className="empty">No runs of 5 or more in this stat.</p>

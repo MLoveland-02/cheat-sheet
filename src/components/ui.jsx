@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react'
 import { STATS, STAT_KEYS, SPANS, RELS, relLabel, spanLabel, spanNote, tierOf, pct, matchup, runLabel } from '../lib/stats'
 import { useRoute } from '../lib/hooks'
 
@@ -107,6 +108,57 @@ export function RelTabs({ value, onChange }) {
         </button>
       ))}
     </div>
+  )
+}
+
+// A single "Filters" bar that opens a bottom sheet holding the extra controls.
+export function Filters({ summary, active = 0, onReset, children }) {
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    if (!open) return undefined
+    const onKey = (e) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+    }
+  }, [open])
+  return (
+    <>
+      <button className="filters-bar" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open}>
+        <span className="fl-label">Filters</span>
+        <span className="fl-sum">{summary}</span>
+        {active > 0 && <span className="fl-badge" aria-label={`${active} active`}>{active}</span>}
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+          <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+          <circle cx="16" cy="7" r="2" />
+          <circle cx="8" cy="17" r="2" />
+        </svg>
+      </button>
+      {open && (
+        <div className="sheet-wrap">
+          <div className="sheet-backdrop" onClick={() => setOpen(false)} />
+          <div className="sheet" role="dialog" aria-modal="true" aria-label="Filters">
+            <div className="sheet-head">
+              <span className="sheet-title disp">Filters</span>
+              <div className="sheet-actions">
+                {active > 0 && onReset && (
+                  <button className="sheet-reset" onClick={onReset}>
+                    Reset
+                  </button>
+                )}
+                <button className="sheet-done" onClick={() => setOpen(false)} autoFocus>
+                  Done
+                </button>
+              </div>
+            </div>
+            {children}
+          </div>
+        </div>
+      )}
+    </>
   )
 }
 
