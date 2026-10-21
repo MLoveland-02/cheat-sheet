@@ -14,11 +14,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Probe
         run: |
+          set +e
           UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
           probe() {
             echo "=== $1" >> probe.txt
             curl -sS -m 20 -A "$UA" -H "Referer: https://www.nba.com/" -H "Origin: https://www.nba.com" -H "x-nba-stats-origin: stats" -H "x-nba-stats-token: true" -o body.tmp -w "status=%{http_code} bytes=%{size_download} time=%{time_total}\n" "$1" >> probe.txt 2>&1 || echo "curl failed: $?" >> probe.txt
-            head -c 300 body.tmp >> probe.txt 2>/dev/null; echo >> probe.txt; rm -f body.tmp
+            { head -c 300 body.tmp >> probe.txt; } 2>/dev/null; echo >> probe.txt; rm -f body.tmp; return 0
           }
           : > probe.txt
           probe "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json"
