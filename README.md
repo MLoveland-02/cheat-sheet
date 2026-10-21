@@ -36,8 +36,8 @@ git add src/data/live.json && git commit -m "Update data" && git push
 ```
 
 - Writes `src/data/live.json`. If that file exists the app uses it, otherwise it falls back to the sample data.
-- Run it from a home or office connection. NBA's feeds often block cloud servers, so a GitHub Action may not work.
-- Not in the feed yet: positions, injuries, headshots (the `personId` field is kept for them).
+- Run it from a home or office connection. ESPN public feeds are used because NBA's own feeds block cloud servers. A daily GitHub Action (.github/workflows/update-data.yml) refreshes the data.
+- Includes positions, injury status and headshot URLs from ESPN. Injury status is a basic label only.
 
 ## Roadmap
 

@@ -1,0 +1,13 @@
+// Checks the parsers against saved real ESPN responses in fixtures/.
+import { readFileSync } from 'node:fs'
+import { parseScoreboard, parseRoster, parseGamelog, etTime } from './lib/espn.mjs'
+const f = (n) => JSON.parse(readFileSync(new URL(`../fixtures/${n}.json`, import.meta.url), 'utf8'))
+const games = parseScoreboard(f('scoreboard-1021'))
+console.log('games', games.length, games.slice(0, 3).map((g) => `${g.away.tri}@${g.home.tri} ${etTime(g.date)}`))
+const roster = parseRoster(f('roster-bos'))
+console.log('roster', roster.length, roster.slice(0, 3))
+const rows = parseGamelog(f('gamelog-2026'))
+console.log('rows', rows.length, rows[0], rows[rows.length - 1])
+const avg = (k) => (rows.reduce((s, r) => s + r[k], 0) / rows.length).toFixed(1)
+console.log('averages  min', avg('min'), 'pts', avg('pts'), 'reb', avg('reb'), 'ast', avg('ast'), '3pm', avg('tpm'))
+console.log('current season rows (preseason only, expect 0):', parseGamelog(f('gamelog-2027')).length)

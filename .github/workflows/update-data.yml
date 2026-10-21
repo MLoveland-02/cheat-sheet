@@ -1,9 +1,11 @@
 name: Update data
 
-# Runs every morning and can be started by hand (Actions tab, Update data, Run workflow).
-# NBA's feeds sometimes block cloud servers. If this fails, the site simply keeps
-# the last data. Run `npm run data` on your own computer instead.
+# Runs every morning (about 10-11am Swiss time) and can be started by hand
+# (Actions tab, Update data, Run workflow). Fetches fresh stats and pushes them,
+# which makes Cloudflare redeploy the site.
 on:
+  schedule:
+    - cron: '0 9 * * *'
   workflow_dispatch:
 
 permissions:
