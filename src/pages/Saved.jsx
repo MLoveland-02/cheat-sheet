@@ -1,6 +1,7 @@
 import { Screen, Legal, Avatar, InfoButton } from '../components/ui'
 import { DATA, STATS, infoPlayer } from '../lib/stats'
-import { usePicks } from '../lib/hooks'
+import { usePicks, useLoaded } from '../lib/hooks'
+import { loadResults } from '../lib/data'
 import { gradePick, isLocked, pickLabel } from '../lib/picks'
 
 const fmtDay = (d) => new Date(`${d}T12:00:00`).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' })
@@ -33,7 +34,8 @@ function PickRow({ k, g, onRemove }) {
 
 export default function Saved() {
   const { picks, remove } = usePicks()
-  const graded = picks.map((k) => ({ k, g: gradePick(k) }))
+  const results = useLoaded(loadResults)
+  const graded = picks.map((k) => ({ k, g: results ? gradePick(k, results) : { status: isLocked(k) ? 'live' : 'open', actual: null } }))
   const open = graded.filter(({ g }) => g.status === 'open' || g.status === 'live')
   const done = graded.filter(({ g }) => g.status === 'hit' || g.status === 'miss' || g.status === 'void')
   const counted = done.filter(({ g }) => g.status !== 'void')

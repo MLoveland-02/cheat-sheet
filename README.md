@@ -32,21 +32,21 @@ Connect this repo in the Cloudflare dashboard (Workers & Pages, Create, Import a
 ```
 npm run data              # fetch NBA schedule + last two seasons of player logs
 npm run data -- --cached  # reuse the last download
-git add src/data/live.json && git commit -m "Update data" && git push
+git add public/data/live.json && git commit -m "Update data" && git push
 ```
 
-- Writes `src/data/live.json`. If that file exists the app uses it, otherwise it falls back to the sample data.
+- Writes `public/data/live.json`. If that file exists the app uses it, otherwise it falls back to the sample data.
 - Run it from a home or office connection. ESPN public feeds are used because NBA's own feeds block cloud servers. A daily GitHub Action (.github/workflows/update-data.yml) refreshes the data.
 - Includes positions, injury status and headshot URLs from ESPN. Injury status is a basic label only.
 
 ## Career records and pick slips
 
-- `npm run career` (or the "Build career records" workflow, run by hand) writes `src/data/career.json`: career totals against each opponent, used by the "i" panel on the Players tab. Re-running only fetches players still missing.
-- The daily data job also keeps `src/data/results.json` (final box scores from the last 3 weeks). Pick slips are stored on the user's device (`cs.picks`) and graded against that file. Picks lock at tip-off.
+- `npm run career` (or the "Build career records" workflow, run by hand) writes `public/data/career.json`: career totals against each opponent, used by the "i" panel on the Players tab. Re-running only fetches players still missing.
+- The daily data job also keeps `public/data/results.json` (final box scores from the last 3 weeks). Pick slips are stored on the user's device (`cs.picks`) and graded against that file. Picks lock at tip-off.
 
-- Every player on all 30 rosters is included: rookies, injured players and low-minute players too. Each has a `next` game (tonight's slate first, then the week lookahead). Tonight only lists players whose next game is on the slate and who are not ruled out; Players, Streaks, Oddities and My Sheet cover everyone. Players flagged on Oddities but not on tonight's slate get a full page from `src/data/bench.json`, with their next game taken from the schedule lookahead in `live.json`.
-- A "Bench" badge marks players who started fewer than half of their last 10 games, using the starter flag in box scores (`src/data/starters.json`, built up by the daily job). Where there are too few box scores it falls back to under 24 minutes (`BENCH_MINUTES` in `src/lib/stats.js`). It shows their usual role, not tonight's lineup. Tonight and Streaks have a "Usual bench" filter.
-- Oddities tab: the daily job compares every box-score line with the player's previous 20 games and writes the out-of-character ones (big nights from quiet players, stinkers from stars) to `src/data/freaks.json`. The one-liners are written in `src/lib/freaks.js`. The "Regulars" view on the same tab is worked out in the browser: players with 6 or more games in their last 40 at double their average and 2 or more above it.
+- Every player on all 30 rosters is included: rookies, injured players and low-minute players too. Each has a `next` game (tonight's slate first, then the week lookahead). Tonight only lists players whose next game is on the slate and who are not ruled out; Players, Streaks, Oddities and My Sheet cover everyone. Players flagged on Oddities but not on tonight's slate get a full page from `public/data/bench.json`, with their next game taken from the schedule lookahead in `live.json`.
+- A "Bench" badge marks players who started fewer than half of their last 10 games, using the starter flag in box scores (`scripts/state/starters.json`, built up by the daily job). Where there are too few box scores it falls back to under 24 minutes (`BENCH_MINUTES` in `src/lib/stats.js`). It shows their usual role, not tonight's lineup. Tonight and Streaks have a "Usual bench" filter.
+- Oddities tab: the daily job compares every box-score line with the player's previous 20 games and writes the out-of-character ones (big nights from quiet players, stinkers from stars) to `public/data/freaks.json`. The one-liners are written in `src/lib/freaks.js`. The "Regulars" view on the same tab is worked out in the browser: players with 6 or more games in their last 40 at double their average and 2 or more above it.
 
 ## Photos and badges
 

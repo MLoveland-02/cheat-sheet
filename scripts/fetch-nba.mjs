@@ -1,4 +1,4 @@
-// Builds src/data/live.json from ESPN's public NBA feeds.
+// Builds public/data/live.json from ESPN's public NBA feeds.
 //
 //   npm run data              fetch fresh data
 //   npm run data -- --cached  reuse the last download (no network)
@@ -17,17 +17,17 @@ import { flagGame, worthChecking } from './lib/freaks.mjs'
 
 const useCache = process.argv.includes('--cached')
 const CACHE = new URL('../.cache/', import.meta.url)
-const OUT = new URL('../src/data/live.json', import.meta.url)
+const OUT = new URL('../public/data/live.json', import.meta.url)
 mkdirSync(CACHE, { recursive: true })
 
 const SHORT_LOG_MINUTES = 12 // players below this (average of last 10 games) keep a shorter log, to keep live.json small
 const MAX_LOG = 120 // most recent games kept per player
 const SHORT_LOG = 60
 const CONCURRENCY = 6
-const RESULTS = new URL('../src/data/results.json', import.meta.url)
-const FREAKS = new URL('../src/data/freaks.json', import.meta.url)
-const BENCH = new URL('../src/data/bench.json', import.meta.url)
-const STARTERS = new URL('../src/data/starters.json', import.meta.url)
+const RESULTS = new URL('../public/data/results.json', import.meta.url)
+const FREAKS = new URL('../public/data/freaks.json', import.meta.url)
+const BENCH = new URL('../public/data/bench.json', import.meta.url)
+const STARTERS = new URL('./state/starters.json', import.meta.url)
 
 // Who started which game, from box scores: { gameId: [player ids] }. Grows by about 11 games a day.
 let starters = {}
@@ -77,7 +77,7 @@ const PREV = startYear // ESPN names a season by the year it ends: 2026 = 2025-2
 const CURR = startYear + 1
 
 // ---- 0. Final box scores, so picks can be graded --------------------------
-// Keeps the last 3 weeks of finished games in src/data/results.json:
+// Keeps the last 3 weeks of finished games in public/data/results.json:
 //   games: { gameId: 'YYYY-MM-DD' }  days: { 'YYYY-MM-DD': { playerId: [min, pts, reb, ast, 3pm] } }
 async function updateResults() {
   let res = { updatedAt: null, games: {}, days: {}, scanned: {} }
@@ -356,5 +356,5 @@ try {
 } catch (e) {
   console.warn(`  skipped: ${e.message}`)
 }
-console.log(`\nWrote src/data/live.json: ${players.length} players across ${games.length} games (${slateDate}).`)
+console.log(`\nWrote public/data/live.json: ${players.length} players across ${games.length} games (${slateDate}).`)
 console.log('Players per game:', games.map((g) => `${g.away}@${g.home} ${players.filter((p) => p.gameId === g.id).length}`).join(', '))

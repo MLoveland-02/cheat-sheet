@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom'
 import { teamColor } from '../lib/teams'
 import { SHOW_IMAGES } from '../lib/config'
 import { STATS, STAT_KEYS, SPANS, RELS, relLabel, spanLabel, spanNote, tierOf, pct, matchup, runLabel, vsOpponent, streaksFor, nextGame, DATA, ROLES, roleLabel, isBench, displayName, fullName } from '../lib/stats'
-import { useRoute } from '../lib/hooks'
+import { useRoute, useLoaded } from '../lib/hooks'
+import { loadCareer } from '../lib/data'
 
 export const Chevron = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -326,7 +327,8 @@ export function InfoButton({ p }) {
 
 export function PlayerInfo({ p, onClose }) {
   const g = nextGame(p)
-  const vs = p.opp ? vsOpponent(p) : null
+  const career = useLoaded(loadCareer)
+  const vs = p.opp && career !== undefined ? vsOpponent(p, career) : null
   const streaks = streaksFor(p)
   const day = g ? new Date(`${g.date}T12:00:00`).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) : null
   return (

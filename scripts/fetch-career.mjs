@@ -1,4 +1,4 @@
-// Builds src/data/career.json: every player's career totals against each opponent
+// Builds public/data/career.json: every player's career totals against each opponent
 // (regular season, all seasons up to last season). Slow (a few thousand requests), so it
 // is run by hand now and then, not every day. This season's games come from live.json.
 //
@@ -7,7 +7,7 @@ import { writeFileSync, readFileSync } from 'node:fs'
 import { parseRoster, parseGamelog, parseSeasons, parseTeams, etDate } from './lib/espn.mjs'
 import { SITE, WEB, fetchJson, pool } from './lib/http.mjs'
 
-const OUT = new URL('../src/data/career.json', import.meta.url)
+const OUT = new URL('../public/data/career.json', import.meta.url)
 const todayET = etDate(new Date())
 const [yy, mm] = todayET.split('-').map(Number)
 const PREV = (mm >= 9 ? yy : yy - 1) // last completed season, ESPN-style (2026 = 2025-26)
@@ -69,4 +69,4 @@ if (failed > athletes.length * 0.1) throw new Error(`${failed} of ${athletes.len
 const players = { ...prior, ...Object.fromEntries(result.filter(Boolean).filter(([, o]) => Object.keys(o).length)) }
 const out = { builtAt: new Date().toISOString(), through: PREV, fields: ['games', 'pts', 'reb', 'ast', 'tpm'], players }
 writeFileSync(OUT, JSON.stringify(out))
-console.log(`\nWrote src/data/career.json: ${Object.keys(players).length} players, ${Math.round(JSON.stringify(out).length / 1024)} KB.`)
+console.log(`\nWrote public/data/career.json: ${Object.keys(players).length} players, ${Math.round(JSON.stringify(out).length / 1024)} KB.`)

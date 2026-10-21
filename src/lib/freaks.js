@@ -1,8 +1,6 @@
 import { STATS, DATA, displayName } from './stats'
 
-// scripts/fetch-nba.mjs writes src/data/freaks.json: box-score lines far out of character for the player.
-const files = import.meta.glob('../data/freaks.json', { eager: true })
-export const FREAKS = Object.values(files)[0]?.default?.items || []
+// public/data/freaks.json (loaded by loadFreaks): box-score lines far out of character for the player.
 
 const WORD = { pts: ['point', 'points'], reb: ['rebound', 'rebounds'], ast: ['assist', 'assists'], tpm: ['three', 'threes'] }
 export const unit = (stat, n) => WORD[stat][n === 1 ? 0 : 1]

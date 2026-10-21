@@ -1,12 +1,5 @@
-import sample from '../data/sample.json'
-
-// scripts/fetch-nba.mjs writes src/data/live.json. If it exists, the app uses it.
-const liveFiles = import.meta.glob('../data/live.json', { eager: true })
-const live = Object.values(liveFiles)[0]?.default
-export const DATA = live && live.players && live.players.length ? live : sample
-// scripts/fetch-career.mjs writes src/data/career.json: career regular-season totals per opponent.
-const careerFiles = import.meta.glob('../data/career.json', { eager: true })
-export const CAREER = Object.values(careerFiles)[0]?.default || null
+import { DATA, BENCH } from './data'
+export { DATA }
 
 export const TIERS = [0.6, 0.7, 0.8, 0.9, 1]
 export const STATS = {
@@ -216,7 +209,7 @@ export function insight(p, stat, l) {
 }
 
 // Career record against tonight's opponent: career file (through last season) plus this season's games.
-export function vsOpponent(p) {
+export function vsOpponent(p, CAREER) {
   const tot = [0, 0, 0, 0, 0] // games, pts, reb, ast, tpm
   const old = CAREER?.players?.[p.id]?.[p.opp]
   if (old) old.forEach((v, i) => (tot[i] += v))
@@ -245,9 +238,7 @@ export function streaksFor(p, minRun = 3) {
   return out.sort((a, b) => b.run - a.run)
 }
 
-// Bench players are not in live.json; the daily job saves recent logs for anyone flagged on Oddities.
-const benchFiles = import.meta.glob('../data/bench.json', { eager: true })
-const BENCH = Object.values(benchFiles)[0]?.default?.players || []
+// Bench players are not in live.json; the daily job saves recent logs for anyone flagged on Oddities (BENCH, from data.js).
 
 // Player for the info panel: tonight's list first, then the Oddities players.
 export function infoPlayer(id) {

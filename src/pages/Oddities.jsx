@@ -1,14 +1,17 @@
 import { Screen, Legal, Avatar, InfoButton, BenchTag } from '../components/ui'
 import { DATA, infoPlayer } from '../lib/stats'
 import { useState } from 'react'
-import { FREAKS, oneLiner, detail, unit, regulars, regularLine, regularDetail } from '../lib/freaks'
+import { useLoaded } from '../lib/hooks'
+import { loadFreaks } from '../lib/data'
+import { oneLiner, detail, unit, regulars, regularLine, regularDetail } from '../lib/freaks'
 
 const fmtDay = (d) => new Date(`${d}T12:00:00`).toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' })
 
 export default function Oddities() {
   const [view, setView] = useState('oneoffs')
+  const FREAKS = useLoaded(loadFreaks)
   const regs = regulars()
-  const days = [...new Set(FREAKS.map((f) => f.date))].sort().reverse()
+  const days = [...new Set((FREAKS || []).map((f) => f.date))].sort().reverse()
   return (
     <Screen right={`NBA · ${DATA.label}`}>
       <div style={{ padding: '16px 0 12px' }}>
@@ -40,12 +43,13 @@ export default function Oddities() {
           ))}
         </div>
       )}
-      {view === 'oneoffs' && FREAKS.length === 0 && <p className="empty">Nothing weird yet. This fills in once a game day finishes and the box scores are in.</p>}
+      {view === 'oneoffs' && FREAKS === undefined && <p className="empty">Loading…</p>}
+      {view === 'oneoffs' && FREAKS && FREAKS.length === 0 && <p className="empty">Nothing weird yet. This fills in once a game day finishes and the box scores are in.</p>}
       {view === 'oneoffs' && days.map((d) => (
         <section key={d}>
           <h2 className="eyebrow muted day-h"><span>{fmtDay(d)}</span></h2>
           <div className="rows">
-            {FREAKS.filter((f) => f.date === d).map((f) => (
+            {(FREAKS || []).filter((f) => f.date === d).map((f) => (
               <div key={`${f.gameId}${f.id}`} className="odd-row">
                 <Avatar p={{ name: f.name, team: f.team, photo: `https://a.espncdn.com/i/headshots/nba/players/full/${f.id}.png` }} size={44} />
                 <div>

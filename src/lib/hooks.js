@@ -7,6 +7,17 @@ function parse() {
   return { parts: path.split('/').filter(Boolean), q: new URLSearchParams(qs) }
 }
 
+// Loads a lazy data file. undefined = still loading, null = not available.
+export function useLoaded(loader) {
+  const [v, setV] = useState(undefined)
+  useEffect(() => {
+    let live = true
+    loader().then((x) => live && setV(x))
+    return () => { live = false }
+  }, [loader])
+  return v
+}
+
 export function useRoute() {
   const [route, setRoute] = useState(parse)
   useEffect(() => {
