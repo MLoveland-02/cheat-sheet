@@ -11,7 +11,7 @@
 //
 // Note: NBA's own feeds block cloud servers; ESPN's do not, so this also runs on GitHub Actions.
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
-import { parseScoreboard, parseRoster, parseGamelog, parseBoxscore, shortName, etDate, etTime } from './lib/espn.mjs'
+import { parseScoreboard, parseRoster, parseGamelog, parseBoxscore, parseStarters, shortName, etDate, etTime } from './lib/espn.mjs'
 import { SITE, WEB, fetchJson, pool as runPool } from './lib/http.mjs'
 import { flagGame, worthChecking } from './lib/freaks.mjs'
 
@@ -27,6 +27,36 @@ const CONCURRENCY = 6
 const RESULTS = new URL('../src/data/results.json', import.meta.url)
 const FREAKS = new URL('../src/data/freaks.json', import.meta.url)
 const BENCH = new URL('../src/data/bench.json', import.meta.url)
+const STARTERS = new URL('../src/data/starters.json', import.meta.url)
+
+// Who started which game, from box scores: { gameId: [player ids] }. Grows by about 11 games a day.
+let starters = {}
+if (existsSync(STARTERS)) {
+  try {
+    starters = JSON.parse(readFileSync(STARTERS, 'utf8')).games || {}
+  } catch {
+    /* start fresh */
+  }
+}
+async function ensureStarters(gids) {
+  const need = [...new Set(gids)].filter((g) => g && !starters[g]?.length).slice(0, 600)
+  let failed = 0
+  await runPool(need, async (g) => {
+    try {
+      starters[g] = parseStarters(await fetchJson(`${SITE}/summary?event=${g}`))
+    } catch {
+      failed++
+    }
+  }, 4)
+  if (need.length) writeFileSync(STARTERS, JSON.stringify({ updatedAt: new Date().toISOString(), games: starters }))
+  console.log(`  starters: ${need.length} box scores fetched, ${failed} failed, ${Object.keys(starters).length} on file`)
+}
+// Starts in the last 10 games we have box scores for: { started, of }.
+function startInfo(id, log) {
+  const last = log.slice(-10).filter((r) => r.gid && starters[r.gid]?.length)
+  return { started: last.filter((r) => starters[r.gid].includes(id)).length, of: last.length }
+}
+const noGid = (log) => log.map(({ gid, ...r }) => r)
 const LIVE_PREV = OUT // the previous run's live.json: its player logs give us baselines for free
 
 // Fetch with a small on-disk cache of the *parsed* result.
@@ -116,7 +146,7 @@ async function updateResults() {
         const flag = flagGame(b, await priorFor(b.id, f.date))
         if (flag) {
           debug.flagged++
-          items.push({ date: f.date, gameId: f.id, id: b.id, name: b.name, team: b.team, opp: b.opp, home: b.home, min: b.min, ...flag })
+          items.push({ date: f.date, gameId: f.id, id: b.id, name: b.name, full: b.full, team: b.team, opp: b.opp, home: b.home, min: b.min, ...flag })
         }
       } catch (e) {
         debug.failed++
@@ -244,6 +274,7 @@ candidates.forEach((a, i) => {
   players.push({
     id: a.id,
     name: shortName(a.name),
+    full: a.name,
     team: t.tri,
     pos: a.pos,
     photo: a.photo,
@@ -258,6 +289,13 @@ candidates.forEach((a, i) => {
 })
 players.sort((a, b) => a.name.localeCompare(b.name))
 if (!players.length) throw new Error('No players matched.')
+
+console.log('Starters')
+await ensureStarters(players.flatMap((p) => p.log.slice(-10).map((r) => r.gid)))
+for (const p of players) {
+  Object.assign(p, startInfo(p.id, p.log))
+  p.log = noGid(p.log)
+}
 
 const out = {
   isSample: false,
@@ -297,14 +335,20 @@ try {
     try {
       let rows = await fetchJson(`${WEB}/athletes/${i.id}/gamelog?season=${CURR}`).then(parseGamelog)
       if (rows.length < 20) rows = [...(await fetchJson(`${WEB}/athletes/${i.id}/gamelog?season=${PREV}`).then(parseGamelog)), ...rows]
-      return { id: i.id, name: i.name, team: i.team, log: rows.sort((a, b) => a.date.localeCompare(b.date)).slice(-40) }
+      return { id: i.id, name: i.name, full: i.full || null, team: i.team, log: rows.sort((a, b) => a.date.localeCompare(b.date)).slice(-40) }
     } catch (e) {
       benchFailed++
       console.warn(`  ${i.name}: ${e.message}`)
       return oldBench[i.id] || null
     }
   })
-  writeFileSync(BENCH, JSON.stringify({ updatedAt: new Date().toISOString(), players: fresh.filter(Boolean) }))
+  const got = fresh.filter(Boolean)
+  await ensureStarters(got.flatMap((p) => (p.log || []).slice(-10).map((r) => r.gid)))
+  for (const p of got) {
+    if (p.log.some((r) => r.gid)) Object.assign(p, startInfo(p.id, p.log))
+    p.log = noGid(p.log)
+  }
+  writeFileSync(BENCH, JSON.stringify({ updatedAt: new Date().toISOString(), players: got }))
   console.log(`  ${recent.size} players, ${benchFailed} failed`)
 } catch (e) {
   console.warn(`  skipped: ${e.message}`)

@@ -62,6 +62,7 @@ export function parseGamelog(json) {
         const min = Number(e.stats[I.min])
         if (!(min > 0)) continue
         rows.push({
+          gid: String(e.eventId),
           date: etDate(meta.gameDate),
           home: meta.atVs === 'vs',
           opp: tri(meta.opponent?.abbreviation || '???'),
@@ -116,6 +117,7 @@ export function parseBoxscore(json) {
       out.push({
         id: String(a.athlete.id),
         name: shortName(a.athlete.displayName || a.athlete.shortName || ''),
+        full: a.athlete.displayName || a.athlete.shortName || '',
         team: sides[ti],
         opp: sides[1 - ti] || null,
         home: homeSide ? tri(homeSide) === sides[ti] : null,
@@ -128,4 +130,13 @@ export function parseBoxscore(json) {
     }
   })
   return out
+}
+
+// Box score -> ids of the players who started (five per team).
+export function parseStarters(json) {
+  const teams = json?.boxscore?.players
+  if (!Array.isArray(teams)) throw new Error('Box score not in expected format.')
+  const ids = []
+  for (const t of teams) for (const a of t.statistics?.[0]?.athletes || []) if (a.starter) ids.push(String(a.athlete.id))
+  return ids
 }

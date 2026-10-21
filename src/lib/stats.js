@@ -137,10 +137,15 @@ export function streakProps(minRun = 5, statFilter = 'all', rel = 'all', role = 
   return out.sort((a, b) => b.l.run - a.l.run || b.l.l10.r - a.l.l10.r)
 }
 
-// "Usual bench player": plays under 24 minutes a game over the last 10 games. This is the usual role,
-// not tonight's lineup (starters are not published until close to tip-off).
+// "Usual bench player": started fewer than half of their last 10 games (or, without box scores, plays under
+// 24 minutes). This is the usual role, not tonight's lineup (starters are not published until close to tip-off).
 export const BENCH_MINUTES = 24
-export const isBench = (p) => p?.minutes != null && p.minutes < BENCH_MINUTES
+// Role comes from starts in the last 10 games when we have enough box scores, else from minutes.
+export const isBench = (p) => {
+  if (!p) return false
+  if (p.of >= 5) return p.started / p.of < 0.5
+  return p.minutes != null && p.minutes < BENCH_MINUTES
+}
 export const ROLES = ['all', 'bench']
 export const roleLabel = { all: 'Everyone', bench: 'Usual bench' }
 
@@ -158,6 +163,11 @@ export const pct = (r) => Math.round(r * 100)
 // A run as long as the data we hold may be longer in reality, so mark it with a plus.
 export const runLabel = (l) => (l.run >= l.vals.length ? `${l.run}+` : String(l.run))
 export const matchup = (p) => (p.home ? `${p.team} vs ${p.opp}` : `${p.team} @ ${p.opp}`)
+// Full name when we have it; two players sharing the same short name (J. Smith) are shown in full everywhere.
+const shortCount = new Map()
+for (const p of DATA.players) shortCount.set(p.name, (shortCount.get(p.name) || 0) + 1)
+export const fullName = (p) => p.full || p.name
+export const displayName = (p) => ((shortCount.get(p.name) || 0) > 1 && p.full ? p.full : p.name)
 export const lastName = (p) => p.name.split(' ').slice(1).join(' ')
 export const playerNotes = (id) => DATA.notes.filter((n) => n.playerId === id)
 

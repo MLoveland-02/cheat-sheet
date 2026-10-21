@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { teamColor } from '../lib/teams'
 import { SHOW_IMAGES } from '../lib/config'
-import { STATS, STAT_KEYS, SPANS, RELS, relLabel, spanLabel, spanNote, tierOf, pct, matchup, runLabel, vsOpponent, streaksFor, nextGame, DATA, ROLES, roleLabel, isBench } from '../lib/stats'
+import { STATS, STAT_KEYS, SPANS, RELS, relLabel, spanLabel, spanNote, tierOf, pct, matchup, runLabel, vsOpponent, streaksFor, nextGame, DATA, ROLES, roleLabel, isBench, displayName, fullName } from '../lib/stats'
 import { useRoute } from '../lib/hooks'
 
 export const Chevron = () => (
@@ -131,7 +131,7 @@ export function RoleTabs({ value, onChange }) {
 
 // Small pill for players who usually come off the bench.
 export function BenchTag({ p }) {
-  return isBench(p) ? <span className="bench-tag" title="Usually plays under 24 minutes a game">Bench</span> : null
+  return isBench(p) ? <span className="bench-tag" title="Usually comes off the bench">Bench</span> : null
 }
 
 export function Sheet({ title, onClose, actions, children }) {
@@ -251,7 +251,7 @@ export function PropRow({ p, l, mode = 'rate', span = 10 }) {
         <Avatar p={p} />
         <div className="who-t">
           <div className="name">
-            <a className="stretch" href={`#/player/${p.id}?stat=${l.stat}`}>{p.name}</a>
+            <a className="stretch" href={`#/player/${p.id}?stat=${l.stat}`}>{displayName(p)}</a>
             <BenchTag p={p} />
             <InfoButton p={p} />
           </div>
@@ -330,7 +330,7 @@ export function PlayerInfo({ p, onClose }) {
   const streaks = streaksFor(p)
   const day = g ? new Date(`${g.date}T12:00:00`).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) : null
   return (
-    <Sheet title={p.name} onClose={onClose}>
+    <Sheet title={fullName(p)} onClose={onClose}>
       <div className="info">
         <section>
           <h3 className="info-h">Next game</h3>

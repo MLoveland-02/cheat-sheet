@@ -1,5 +1,5 @@
 import { Screen, StatTabs, Arrow, Avatar, InfoButton, BenchTag } from '../components/ui'
-import { DATA, STATS, infoPlayer, nextGame, avgOf, bestLine, ladder, relevantLines, tierOf, pct, insight, playerNotes, runLabel } from '../lib/stats'
+import { DATA, STATS, infoPlayer, nextGame, avgOf, bestLine, ladder, relevantLines, tierOf, pct, insight, playerNotes, runLabel, fullName } from '../lib/stats'
 import { useState } from 'react'
 import { usePicks } from '../lib/hooks'
 import { teamColor, teamLogo } from '../lib/teams'
@@ -70,7 +70,8 @@ export default function Player({ id, stat }) {
         <div className="ph-top">
           <Avatar p={p} size={72} />
           <div>
-            <div style={{ fontSize: 15, fontWeight: 600 }}>{[p.team, p.pos].filter(Boolean).join(' · ')}<BenchTag p={p} /></div>
+            <div style={{ fontSize: 17, fontWeight: 700 }}>{fullName(p)}</div>
+            <div style={{ fontSize: 15, fontWeight: 600, marginTop: 2 }}>{[p.team, p.pos].filter(Boolean).join(' · ')}<BenchTag p={p} /></div>
             <div className="small muted" style={{ marginTop: 2 }}>{nextLabel(p)}<InfoButton p={p} /></div>
           </div>
         </div>

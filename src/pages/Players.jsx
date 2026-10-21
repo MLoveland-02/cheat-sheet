@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Screen, Legal, Avatar, InfoButton, BenchTag } from '../components/ui'
-import { DATA, STAT_KEYS, STATS, bestLine, tierOf, pct, matchup } from '../lib/stats'
+import { DATA, STAT_KEYS, STATS, bestLine, tierOf, pct, matchup, displayName } from '../lib/stats'
 
 // A player's single strongest prop across all stats, for the list.
 function strongest(p) {
@@ -16,7 +16,7 @@ export default function Players() {
   const [q, setQ] = useState('')
   const needle = q.trim().toLowerCase()
   const list = [...DATA.players]
-    .filter((p) => !needle || `${p.name} ${p.team}`.toLowerCase().includes(needle))
+    .filter((p) => !needle || `${p.name} ${p.full || ''} ${p.team}`.toLowerCase().includes(needle))
     .sort((a, b) => a.name.localeCompare(b.name))
   return (
     <Screen right={`NBA · ${DATA.label}`}>
@@ -40,7 +40,7 @@ export default function Players() {
               <Avatar p={p} size={40} />
               <div>
                 <div className="a">
-                  <a className="stretch" href={`#/player/${p.id}?stat=${b ? b.stat : 'pts'}`}>{p.name}</a>
+                  <a className="stretch" href={`#/player/${p.id}?stat=${b ? b.stat : 'pts'}`}>{displayName(p)}</a>
                   <BenchTag p={p} />
                   <InfoButton p={p} />
                 </div>

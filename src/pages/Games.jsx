@@ -1,5 +1,5 @@
 import { Screen, Legal, Avatar, InfoButton, BenchTag } from '../components/ui'
-import { DATA, STAT_KEYS, STATS, bestLine, tierOf, pct } from '../lib/stats'
+import { DATA, STAT_KEYS, STATS, bestLine, tierOf, pct, displayName } from '../lib/stats'
 
 function strongest(p) {
   let best = null
@@ -32,7 +32,7 @@ export default function Games() {
                   <Avatar p={p} size={40} />
                   <div>
                     <div className="a">
-                      <a className="stretch" href={`#/player/${p.id}?stat=${b ? b.stat : 'pts'}`}>{p.name}</a>
+                      <a className="stretch" href={`#/player/${p.id}?stat=${b ? b.stat : 'pts'}`}>{displayName(p)}</a>
                       <BenchTag p={p} />
                   <InfoButton p={p} />
                     </div>
