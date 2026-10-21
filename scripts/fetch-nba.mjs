@@ -13,6 +13,7 @@
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { parseScoreboard, parseRoster, parseGamelog, parseBoxscore, shortName, etDate, etTime } from './lib/espn.mjs'
 import { SITE, WEB, fetchJson, pool as runPool } from './lib/http.mjs'
+import { flagGame, worthChecking } from './lib/freaks.mjs'
 
 const useCache = process.argv.includes('--cached')
 const CACHE = new URL('../.cache/', import.meta.url)
@@ -24,6 +25,8 @@ const MIN_MINUTES = 18 // average over the last 10 games; below this, props are 
 const MAX_LOG = 120 // most recent games kept per player
 const CONCURRENCY = 6
 const RESULTS = new URL('../src/data/results.json', import.meta.url)
+const FREAKS = new URL('../src/data/freaks.json', import.meta.url)
+const LIVE_PREV = OUT // the previous run's live.json: its player logs give us baselines for free
 
 // Fetch with a small on-disk cache of the *parsed* result.
 async function cached(name, load) {
@@ -37,15 +40,19 @@ async function cached(name, load) {
 const pool = (items, worker) => runPool(items, worker, CONCURRENCY)
 
 const todayET = etDate(new Date())
+const [yy, mm] = todayET.split('-').map(Number)
+const startYear = mm >= 9 ? yy : yy - 1 // season 2026-27 starts in autumn 2026
+const PREV = startYear // ESPN names a season by the year it ends: 2026 = 2025-26
+const CURR = startYear + 1
 
 // ---- 0. Final box scores, so picks can be graded --------------------------
 // Keeps the last 3 weeks of finished games in src/data/results.json:
 //   games: { gameId: 'YYYY-MM-DD' }  days: { 'YYYY-MM-DD': { playerId: [min, pts, reb, ast, 3pm] } }
 async function updateResults() {
-  let res = { updatedAt: null, games: {}, days: {} }
+  let res = { updatedAt: null, games: {}, days: {}, scanned: {} }
   if (existsSync(RESULTS)) {
     try {
-      res = JSON.parse(readFileSync(RESULTS, 'utf8'))
+      res = { scanned: {}, ...JSON.parse(readFileSync(RESULTS, 'utf8')) }
     } catch {
       /* start fresh */
     }
@@ -56,28 +63,89 @@ async function updateResults() {
     try {
       const sb = await fetchJson(`${SITE}/scoreboard?dates=${d.replace(/-/g, '')}`)
       for (const ev of sb.events || []) {
-        if (ev.status?.type?.state === 'post' && !res.games[ev.id]) finals.push({ id: String(ev.id), date: etDate(ev.date) })
+        if (ev.status?.type?.state === 'post' && (!res.games[ev.id] || !res.scanned[ev.id])) finals.push({ id: String(ev.id), date: etDate(ev.date) })
       }
     } catch (e) {
       console.warn(`  scoreboard ${d}: ${e.message}`)
     }
   }
-  await runPool(finals, async (f) => {
+
+  // Baselines: players already in the last live.json come with their logs; others are fetched on demand.
+  const known = new Map()
+  if (existsSync(LIVE_PREV)) {
     try {
-      const box = parseBoxscore(await fetchJson(`${SITE}/summary?event=${f.id}`))
-      const day = (res.days[f.date] ||= {})
-      for (const b of box) day[b.id] = [b.min, b.pts, b.reb, b.ast, b.tpm]
-      res.games[f.id] = f.date
+      for (const p of JSON.parse(readFileSync(LIVE_PREV, 'utf8')).players || []) known.set(p.id, p.log)
+    } catch {
+      /* no baseline file */
+    }
+  }
+  const debug = { games: finals.length, lines: 0, checked: 0, fetched: 0, failed: 0, flagged: 0, errors: [] }
+  const items = []
+  const priorFor = async (id, date) => {
+    let log = known.get(id)
+    if (!log) {
+      debug.fetched++
+      const curr = await fetchJson(`${WEB}/athletes/${id}/gamelog?season=${CURR}`).then(parseGamelog)
+      let rows = curr.filter((r) => r.date < date)
+      if (rows.length < 20) {
+        const prev = await fetchJson(`${WEB}/athletes/${id}/gamelog?season=${PREV}`).then(parseGamelog)
+        rows = [...prev, ...rows]
+      }
+      log = rows
+    }
+    return log.filter((r) => r.date < date).sort((a, b) => a.date.localeCompare(b.date))
+  }
+
+  await runPool(finals, async (f) => {
+    let box
+    try {
+      box = parseBoxscore(await fetchJson(`${SITE}/summary?event=${f.id}`))
     } catch (e) {
       console.warn(`  box score ${f.id}: ${e.message}`)
+      return
     }
-  }, 4)
+    const day = (res.days[f.date] ||= {})
+    for (const b of box) day[b.id] = [b.min, b.pts, b.reb, b.ast, b.tpm]
+    res.games[f.id] = f.date
+    debug.lines += box.length
+    for (const b of box) {
+      if (!known.has(b.id) && !worthChecking(b)) continue
+      debug.checked++
+      try {
+        const flag = flagGame(b, await priorFor(b.id, f.date))
+        if (flag) {
+          debug.flagged++
+          items.push({ date: f.date, gameId: f.id, id: b.id, name: b.name, team: b.team, opp: b.opp, home: b.home, min: b.min, ...flag })
+        }
+      } catch (e) {
+        debug.failed++
+        if (debug.errors.length < 5) debug.errors.push(`${b.name}: ${e.message}`)
+      }
+    }
+    if (debug.failed <= debug.checked * 0.3) res.scanned[f.id] = f.date // retry next run if too many lookups failed
+  }, 3)
+
   const cutoff = new Date(Date.parse(`${todayET}T12:00:00Z`) - 21 * 86400000).toISOString().slice(0, 10)
   for (const d of Object.keys(res.days)) if (d < cutoff) delete res.days[d]
-  for (const [g, d] of Object.entries(res.games)) if (d < cutoff) delete res.games[g]
+  for (const m of [res.games, res.scanned]) for (const [g, d] of Object.entries(m)) if (d < cutoff) delete m[g]
   res.updatedAt = new Date().toISOString()
   writeFileSync(RESULTS, JSON.stringify(res))
-  console.log(`  ${finals.length} new final games; ${Object.keys(res.games).length} on file`)
+
+  // Merge with what earlier runs found.
+  let old = []
+  if (existsSync(FREAKS)) {
+    try {
+      old = JSON.parse(readFileSync(FREAKS, 'utf8')).items || []
+    } catch {
+      /* start fresh */
+    }
+  }
+  const key = (i) => `${i.gameId}:${i.id}`
+  const merged = new Map(old.filter((i) => i.date >= cutoff).map((i) => [key(i), i]))
+  for (const i of items) merged.set(key(i), i)
+  const all = [...merged.values()].sort((a, b) => b.date.localeCompare(a.date) || b.score - a.score)
+  writeFileSync(FREAKS, JSON.stringify({ updatedAt: res.updatedAt, items: all, debug }))
+  console.log(`  ${finals.length} games read; ${Object.keys(res.games).length} on file; ${debug.flagged} odd lines flagged (${debug.checked} checked, ${debug.fetched} logs fetched, ${debug.failed} failed)`)
 }
 if (!useCache) {
   console.log('Results')
@@ -89,11 +157,6 @@ if (!useCache) {
 }
 
 // ---- 1. The slate ----------------------------------------------------------
-const [yy, mm] = todayET.split('-').map(Number)
-const startYear = mm >= 9 ? yy : yy - 1 // season 2026-27 starts in autumn 2026
-const PREV = startYear // ESPN names a season by the year it ends: 2026 = 2025-26
-const CURR = startYear + 1
-
 console.log('Slate')
 let slateDate = null
 let slate = []

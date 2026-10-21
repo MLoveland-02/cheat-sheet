@@ -95,14 +95,17 @@ export function parseSeasons(json) {
   return f ? f.options.map((o) => Number(o.value)).filter(Number.isFinite) : []
 }
 
-// Final box score -> one row per player who played: { id, min, pts, reb, ast, tpm }
+// Final box score -> one row per player who played:
+// { id, name, team, opp, home, min, pts, reb, ast, tpm }
 export function parseBoxscore(json) {
   const teams = json?.boxscore?.players
   if (!Array.isArray(teams)) throw new Error('Box score not in expected format.')
+  const sides = teams.map((t) => tri(t.team?.abbreviation))
+  const homeSide = (json.header?.competitions?.[0]?.competitors || []).find((c) => c.homeAway === 'home')?.team?.abbreviation
   const out = []
-  for (const t of teams) {
+  teams.forEach((t, ti) => {
     const grp = t.statistics?.[0]
-    if (!grp) continue
+    if (!grp) return
     const idx = (l) => grp.labels.indexOf(l)
     const I = { min: idx('MIN'), pts: idx('PTS'), tpt: idx('3PT'), reb: idx('REB'), ast: idx('AST') }
     if (Object.values(I).some((v) => v < 0)) throw new Error(`Box score columns missing. Labels: ${grp.labels.join(', ')}`)
@@ -112,6 +115,10 @@ export function parseBoxscore(json) {
       if (!(min > 0)) continue
       out.push({
         id: String(a.athlete.id),
+        name: shortName(a.athlete.displayName || a.athlete.shortName || ''),
+        team: sides[ti],
+        opp: sides[1 - ti] || null,
+        home: homeSide ? tri(homeSide) === sides[ti] : null,
         min: Math.round(min),
         pts: Number(a.stats[I.pts]) || 0,
         reb: Number(a.stats[I.reb]) || 0,
@@ -119,6 +126,6 @@ export function parseBoxscore(json) {
         tpm: Number(String(a.stats[I.tpt]).split('-')[0]) || 0,
       })
     }
-  }
+  })
   return out
 }
