@@ -1,0 +1,49 @@
+Teams and rosters
+  33 players
+Career game logs (several minutes)
+  Egor Demin season 2024 skipped: Game log not in expected format. Keys: filters
+  skipped Georges Niang: Game log not in expected format. Keys: filters
+  skipped Kyrie Irving: Game log not in expected format. Keys: filters
+  Tristan Enaruna season 2025 skipped: Game log not in expected format. Keys: filters
+  skipped Mario Hezonja: Game log not in expected format. Keys: filters
+  skipped Fred VanVleet: Game log not in expected format. Keys: filters
+  skipped Tyrese Haliburton: Game log not in expected format. Keys: filters
+  skipped Arthur Kaluma: Game log not in expected format. Keys: filters
+  DaRon Holmes II season 2025 skipped: Game log not in expected format. Keys: filters
+  skipped Trey Lyles: Game log not in expected format. Keys: filters
+  Saddiq Bey season 2025 skipped: Game log not in expected format. Keys: filters
+  Jaylen Clark season 2024 skipped: Game log not in expected format. Keys: filters
+  Zach Collins season 2021 skipped: Game log not in expected format. Keys: filters
+  Jamal Murray season 2022 skipped: Game log not in expected format. Keys: filters
+  Michael Porter Jr. season 2019 skipped: Game log not in expected format. Keys: filters
+  Kristaps Porzingis season 2019 skipped: Game log not in expected format. Keys: filters
+  Klay Thompson season 2021 skipped: Game log not in expected format. Keys: filters
+  Kevin Durant season 2020 skipped: Game log not in expected format. Keys: filters
+  Klay Thompson season 2020 skipped: Game log not in expected format. Keys: filters
+  Zion Williamson season 2022 skipped: Game log not in expected format. Keys: filters
+  James Wiseman season 2022 skipped: Game log not in expected format. Keys: filters
+  Chet Holmgren season 2023 skipped: Game log not in expected format. Keys: filters
+  Nikola Topic season 2025 skipped: Game log not in expected format. Keys: filters
+  DeAndre Jordan season 2010 skipped: Game log not in expected format. Keys: filters
+  Alex Caruso season 2017 skipped: Game log not in expected format. Keys: filters
+  Jonathan Isaac season 2022 skipped: Game log not in expected format. Keys: filters
+  skipped Tacko Fall: Game log not in expected format. Keys: filters
+  Jonathan Isaac season 2021 skipped: Game log not in expected format. Keys: filters
+  Collin Gillespie season 2023 skipped: Game log not in expected format. Keys: filters
+  skipped Damian Lillard: Game log not in expected format. Keys: filters
+  Leaky Black season 2025 skipped: Game log not in expected format. Keys: filters
+  Joel Embiid season 2016 skipped: Game log not in expected format. Keys: filters
+  DeAndre Jordan season 2009 skipped: Game log not in expected format. Keys: filters
+  Joel Embiid season 2015 skipped: Game log not in expected format. Keys: filters
+  skipped Ben Simmons: Game log not in expected format. Keys: filters
+  Kawhi Leonard season 2022 skipped: Game log not in expected format. Keys: filters
+  Zach LaVine season 2018 skipped: Game log not in expected format. Keys: filters
+file:///home/runner/work/cheat-sheet/cheat-sheet/scripts/fetch-career.mjs:67
+if (failed > athletes.length * 0.1) throw new Error(`${failed} of ${athletes.length} players failed. ESPN may be blocking this network.`)
+                                          ^
+
+Error: 10 of 33 players failed. ESPN may be blocking this network.
+    at file:///home/runner/work/cheat-sheet/cheat-sheet/scripts/fetch-career.mjs:67:43
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+Node.js v22.23.3
