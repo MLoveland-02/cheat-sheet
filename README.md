@@ -1,0 +1,35 @@
+# Cheat Sheet
+
+NBA player-props hit-rate app. Mobile-first, dark, stats only (no odds, no value bets).
+
+## Run
+
+```
+npm install
+npm run dev        # local dev
+npm run build      # outputs dist/
+npm run sample     # regenerate src/data/sample.json (fictional players)
+```
+
+## Deploy (Cloudflare)
+
+Connect this repo in the Cloudflare dashboard (Workers & Pages, Create, Import a repository).
+
+- Build command: `npm run build`
+- Output directory / assets: `dist`
+- `wrangler.jsonc` already serves `dist` as a single-page app.
+
+## How the numbers work
+
+- All stats are computed in the browser from raw game logs (`src/data/sample.json`, 20 games per player, oldest first).
+- Tiers: 60/70/80/90/100% of the last 10 games. Gold = perfect over 10 or more games.
+- Streaks ("run") are counted back through all available games, not a fixed window. A run as long as the data is shown with a "+".
+- A line is only listed if it is at least 80% of the player's 20-game average and was cleared at least once.
+- Real data must be emitted in the same shape as `sample.json`; the app won't need to change.
+
+## Roadmap
+
+1. Real NBA data pipeline (nightly job writing `sample.json`-shaped data)
+2. Accounts and community notes (Cloudflare Workers + D1): trusted badges, moderation, reports, no DMs
+3. PNG icons, then a Capacitor wrapper for iOS
+4. Other US sports

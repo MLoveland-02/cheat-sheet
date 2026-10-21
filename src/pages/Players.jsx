@@ -1,0 +1,40 @@
+import { Screen, Legal } from '../components/ui'
+import { DATA, STAT_KEYS, STATS, bestLine, tierOf, pct, matchup } from '../lib/stats'
+
+// A player's single strongest prop across all stats, for the list.
+function strongest(p) {
+  let best = null
+  for (const s of STAT_KEYS) {
+    const l = bestLine(p, s, 0.6)
+    if (l && (!best || l.l10.r > best.l10.r || (l.l10.r === best.l10.r && l.run > best.run))) best = l
+  }
+  return best
+}
+
+export default function Players() {
+  const list = [...DATA.players].sort((a, b) => a.name.localeCompare(b.name))
+  return (
+    <Screen back={{ href: '#/', label: 'Menu' }} right="NBA · Sample data">
+      <h1 className="page-title disp" style={{ margin: 0 }}>PLAYERS</h1>
+      <div className="rows" style={{ borderTop: '1px solid var(--rule)' }}>
+        {list.map((p) => {
+          const b = strongest(p)
+          const tier = b ? tierOf(b.l10.r, b.l10.n) : 'low'
+          return (
+            <a key={p.id} className={`mini c-${tier}`} href={`#/player/${p.id}?stat=${b ? b.stat : 'pts'}`}>
+              <div>
+                <div className="a">{p.name}</div>
+                <div className="b">
+                  {matchup(p)} · {p.pos}
+                  {b ? ` · best ${b.line}+ ${STATS[b.stat].label}` : ' · nothing at 60%+'}
+                </div>
+              </div>
+              <div className="v disp num">{b ? pct(b.l10.r) : '–'}</div>
+            </a>
+          )
+        })}
+      </div>
+      <Legal />
+    </Screen>
+  )
+}

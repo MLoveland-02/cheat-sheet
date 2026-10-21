@@ -1,0 +1,142 @@
+import data from '../data/sample.json'
+
+export const DATA = data
+export const TIERS = [0.6, 0.7, 0.8, 0.9, 1]
+export const STATS = {
+  pts: { label: 'PTS', lines: [10, 15, 20, 25, 30, 35] },
+  reb: { label: 'REB', lines: [4, 6, 8, 10, 12, 14] },
+  ast: { label: 'AST', lines: [2, 4, 6, 8, 10, 12] },
+  tpm: { label: '3PM', lines: [1, 2, 3, 4, 5, 6] },
+  pra: { label: 'PRA', lines: [20, 25, 30, 35, 40, 45, 50] },
+}
+export const STAT_KEYS = Object.keys(STATS)
+
+export const value = (g, stat) => (stat === 'pra' ? g.pts + g.reb + g.ast : g[stat])
+
+const frac = (h, n) => ({ h, n, r: n ? h / n : 0 })
+const count = (vals, line) => frac(vals.filter((v) => v >= line).length, vals.length)
+
+// Everything the app shows about one player, one stat and one line,
+// worked out from the raw game logs (oldest game first, newest last).
+export function ladder(p, stat, line) {
+  const vals = p.log.map((g) => value(g, stat))
+  const l10 = vals.slice(-10)
+  let run = 0
+  for (let i = vals.length - 1; i >= 0 && vals[i] >= line; i--) run++
+  const lastMissIdx = run < vals.length ? vals.length - 1 - run : -1
+  return {
+    stat,
+    line,
+    run,
+    lastMiss: lastMissIdx >= 0 ? vals[lastMissIdx] : null,
+    l10: count(l10, line),
+    l20: count(vals, line),
+    home: count(p.log.filter((g) => g.home).map((g) => value(g, stat)), line),
+    away: count(p.log.filter((g) => !g.home).map((g) => value(g, stat)), line),
+    hits10: l10.map((v) => v >= line),
+    vals,
+  }
+}
+
+// Lines worth listing for a player: not trivially low (books don't price lines far
+// below a player's average) and cleared at least once in the last 20 games.
+export const FLOOR = 0.8
+export function relevantLines(p, stat) {
+  const vals = p.log.map((g) => value(g, stat))
+  const avg = vals.reduce((a, b) => a + b, 0) / vals.length
+  return STATS[stat].lines.filter((line) => line >= FLOOR * avg && vals.some((v) => v >= line))
+}
+
+// The highest line this player cleared at least `threshold` of the last 10 games.
+export function bestLine(p, stat, threshold) {
+  const lines = [...relevantLines(p, stat)].reverse()
+  for (const line of lines) {
+    const l = ladder(p, stat, line)
+    if (l.l10.n >= 10 && l.l10.r >= threshold) return l
+  }
+  return null
+}
+
+function sortProps(list) {
+  return list.sort((a, b) => b.l.l10.r - a.l.l10.r || b.l.run - a.l.run || a.p.name.localeCompare(b.p.name))
+}
+
+export function allProps(threshold, statFilter = 'all') {
+  const keys = statFilter === 'all' ? STAT_KEYS : [statFilter]
+  const out = []
+  for (const p of DATA.players) {
+    for (const s of keys) {
+      const l = bestLine(p, s, threshold)
+      if (l) out.push({ p, l })
+    }
+  }
+  return sortProps(out)
+}
+
+// Props on a live run of at least `minRun` games, at the highest line that holds.
+export function streakProps(minRun = 5, statFilter = 'all') {
+  const keys = statFilter === 'all' ? STAT_KEYS : [statFilter]
+  const out = []
+  for (const p of DATA.players) {
+    for (const s of keys) {
+      const lines = [...relevantLines(p, s)].reverse()
+      for (const line of lines) {
+        const l = ladder(p, s, line)
+        if (l.run >= minRun) { out.push({ p, l }); break }
+      }
+    }
+  }
+  return out.sort((a, b) => b.l.run - a.l.run || b.l.l10.r - a.l.l10.r)
+}
+
+// Colour family for a hit rate. Gold is reserved for a perfect last 10 or better.
+export function tierOf(r, n) {
+  if (n >= 10 && r === 1) return 'gold'
+  if (r >= 0.9) return 'g90'
+  if (r >= 0.8) return 'g80'
+  if (r >= 0.7) return 'g70'
+  if (r >= 0.6) return 'g60'
+  return 'low'
+}
+
+export const pct = (r) => Math.round(r * 100)
+// A run as long as the data we hold may be longer in reality, so mark it with a plus.
+export const runLabel = (l) => (l.run >= l.vals.length ? `${l.run}+` : String(l.run))
+export const matchup = (p) => (p.home ? `${p.team} vs ${p.opp}` : `${p.team} @ ${p.opp}`)
+export const lastName = (p) => p.name.split(' ').slice(1).join(' ')
+export const playerNotes = (id) => DATA.notes.filter((n) => n.playerId === id)
+
+const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty']
+const article = (v) => (/^(8|11|18)/.test(String(v)) ? 'an' : 'a')
+function missPhrase(stat, v) {
+  if (stat === 'pts') return `${article(v)} ${v}-point game`
+  if (stat === 'reb') return `${article(v)} ${v}-rebound game`
+  if (stat === 'ast') return `${article(v)} ${v}-assist game`
+  if (stat === 'tpm') return `a game with ${v} ${v === 1 ? 'three' : 'threes'}`
+  return `${article(v)} ${v} PRA game`
+}
+
+// Plain-English notes that fall straight out of the numbers.
+export function insight(p, stat, l) {
+  if (!l) return 'No line is landing at 60% or better in the last 10 games for this stat.'
+  const parts = []
+  const label = `${l.line}+ ${STATS[stat].label}`
+  if (l.run >= l.vals.length) {
+    parts.push(`Cleared ${label} in all ${l.vals.length} games on record.`)
+  } else if (l.run >= 3) {
+    const since = l.lastMiss != null ? `, since ${missPhrase(stat, l.lastMiss)}` : ''
+    parts.push(`${WORDS[l.run] || l.run} straight at ${label}${since}.`)
+  } else if (l.run > 0) {
+    parts.push(`Cleared ${label} in the last ${l.run === 1 ? 'game' : l.run + ' games'}.`)
+  }
+  const { home, away } = l
+  if (home.n >= 5 && away.n >= 5 && Math.abs(home.r - away.r) >= 0.2) {
+    const awayBetter = away.r > home.r
+    const hi = awayBetter ? away : home
+    const lo = awayBetter ? home : away
+    parts.push(`${lastName(p)} is ${hi.h} from ${hi.n} ${awayBetter ? 'away' : 'at home'} at ${label}, against ${lo.h} from ${lo.n} ${awayBetter ? 'at home' : 'away'}. Tonight is ${p.home ? 'at home' : 'away'}.`)
+  }
+  if (p.injury) parts.push(`Injury report: ${p.injury}.`)
+  if (p.restDays === 0) parts.push('Back-to-back tonight.')
+  return parts.join(' ') || `${l.l10.h} from ${l.l10.n} over the last 10 games at ${label}.`
+}
