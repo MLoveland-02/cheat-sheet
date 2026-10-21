@@ -15,7 +15,7 @@ function PickRow({ k, g, onRemove }) {
     : 'Open · locks at tip-off'
   return (
     <div className={`pick-row s-${g.status}`}>
-      <Avatar p={{ name: k.name, photo: k.photo }} size={40} />
+      <Avatar p={{ name: k.name, team: k.team, photo: k.photo }} size={40} />
       <div className="pick-main">
         <div className="a">{k.name}<InfoButton p={infoPlayer(k.playerId)} /></div>
         <div className="b"><b>{pickLabel(k)}</b> · {k.home ? `${k.team} vs ${k.opp}` : `${k.team} @ ${k.opp}`}</div>

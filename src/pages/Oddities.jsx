@@ -19,7 +19,7 @@ export default function Oddities() {
           <div className="rows">
             {FREAKS.filter((f) => f.date === d).map((f) => (
               <div key={`${f.gameId}${f.id}`} className="odd-row">
-                <Avatar p={{ name: f.name, photo: `https://a.espncdn.com/i/headshots/nba/players/full/${f.id}.png` }} size={44} />
+                <Avatar p={{ name: f.name, team: f.team, photo: `https://a.espncdn.com/i/headshots/nba/players/full/${f.id}.png` }} size={44} />
                 <div>
                   <span className={`odd-tag ${f.dir}`}>{f.dir === 'up' ? 'Out of nowhere' : 'Rough night'} · {f.actual} {unit(f.stat, f.actual)}</span>
                   <BenchTag p={infoPlayer(f.id)} />

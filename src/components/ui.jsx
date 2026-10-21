@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
+import { teamColor } from '../lib/teams'
 import { SHOW_IMAGES } from '../lib/config'
 import { STATS, STAT_KEYS, SPANS, RELS, relLabel, spanLabel, spanNote, tierOf, pct, matchup, runLabel, vsOpponent, streaksFor, nextGame, DATA, ROLES, roleLabel, isBench } from '../lib/stats'
 import { useRoute } from '../lib/hooks'
@@ -232,7 +233,7 @@ export function Avatar({ p, size = 44 }) {
   const [bad, setBad] = useState(false)
   const showPhoto = SHOW_IMAGES && p.photo && !bad
   return (
-    <span className="ava" style={{ width: size, height: size }} aria-hidden="true">
+    <span className="ava" style={{ width: size, height: size, ...(p.team ? { background: teamColor(p.team) } : null) }} aria-hidden="true">
       {showPhoto ? <img src={p.photo} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBad(true)} /> : <Head />}
     </span>
   )
