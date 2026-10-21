@@ -1,4 +1,4 @@
-import { Screen, StatTabs, Arrow } from '../components/ui'
+import { Screen, StatTabs, Arrow, Avatar } from '../components/ui'
 import { DATA, STATS, avgOf, bestLine, ladder, relevantLines, tierOf, pct, insight, playerNotes, runLabel } from '../lib/stats'
 import { useSaved } from '../lib/hooks'
 
@@ -48,11 +48,15 @@ export default function Player({ id, stat }) {
       }
     >
       <div style={{ padding: '16px 0 12px' }}>
-        <h1 className="disp" style={{ fontSize: 64, margin: 0, textTransform: 'uppercase' }}>{p.name}</h1>
-        <div style={{ fontSize: 15, fontWeight: 600, marginTop: 10 }}>
-          {[p.team, p.pos].filter(Boolean).join(' · ')} · Tonight {p.home ? `vs ${p.opp}, home` : `@ ${p.opp}, away`}
+        <div className="ph-top">
+          <Avatar p={p} size={72} />
+          <div>
+            <div style={{ fontSize: 15, fontWeight: 600 }}>{[p.team, p.pos].filter(Boolean).join(' · ')}</div>
+            <div className="small muted" style={{ marginTop: 2 }}>Tonight {p.home ? `vs ${p.opp}, home` : `@ ${p.opp}, away`}</div>
+          </div>
         </div>
-        <div className="small muted" style={{ marginTop: 2 }}>
+        <h1 className="disp" style={{ fontSize: 64, margin: 0, textTransform: 'uppercase' }}>{p.name}</h1>
+        <div className="small muted" style={{ marginTop: 10 }}>
           {[`${p.minutes} min average`, p.restDays == null ? null : p.restDays === 0 ? 'Back-to-back' : `${p.restDays} ${p.restDays === 1 ? 'day' : 'days'} rest`].filter(Boolean).join(' · ')}
         </div>
         {p.injury && <div className="injury">Injury report: {p.injury}</div>}

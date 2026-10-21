@@ -1,4 +1,4 @@
-import { Screen, Legal } from '../components/ui'
+import { Screen, Legal, Avatar } from '../components/ui'
 import { DATA, STAT_KEYS, STATS, bestLine, tierOf, pct } from '../lib/stats'
 
 function strongest(p) {
@@ -29,6 +29,7 @@ export default function Games() {
               const tier = b ? tierOf(b.l10.r, b.l10.n) : 'low'
               return (
                 <a key={p.id} className={`mini c-${tier}`} href={`#/player/${p.id}?stat=${b ? b.stat : 'pts'}`}>
+                  <Avatar p={p} size={40} />
                   <div>
                     <div className="a">{p.name}</div>
                     <div className="b">

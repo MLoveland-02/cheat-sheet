@@ -176,6 +176,16 @@ const misses = (hits) => hits.filter((h) => !h).length
 
 // One ranked prop: player, line, last-10 ticks, and the headline number.
 // mode "rate" shows the hit rate; mode "run" shows the current streak.
+const initials = (n) => n.replace(/\./g, '').split(' ').filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
+export function Avatar({ p, size = 44 }) {
+  const [bad, setBad] = useState(false)
+  return (
+    <span className="ava" style={{ width: size, height: size, fontSize: size * 0.34 }} aria-hidden="true">
+      {p.photo && !bad ? <img src={p.photo} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBad(true)} /> : initials(p.name)}
+    </span>
+  )
+}
+
 export function PropRow({ p, l, mode = 'rate', span = 10 }) {
   const tier = tierOf(l.w.r, l.w.n)
   const note = mode === 'rate' ? spanNote(l, span) : null
@@ -184,12 +194,15 @@ export function PropRow({ p, l, mode = 'rate', span = 10 }) {
   const aria = `Hit ${l.w.h} of the last ${l.w.n} games${m ? `, ${m} ${m === 1 ? 'miss' : 'misses'}` : ''}`
   return (
     <a className={`row c-${tier}`} href={`#/player/${p.id}?stat=${l.stat}`}>
-      <div>
-        <div className="name">{p.name}</div>
-        <div className="line">
-          <b>{label}</b> · avg {l.avg} · {matchup(p)}
+      <div className="who">
+        <Avatar p={p} />
+        <div className="who-t">
+          <div className="name">{p.name}</div>
+          <div className="line">
+            <b>{label}</b> · avg {l.avg} · {matchup(p)}
+          </div>
+          <Ticks hits={l.hitsW} label={aria} />
         </div>
-        <Ticks hits={l.hitsW} label={aria} />
       </div>
       <div>
         {mode === 'rate' ? (
