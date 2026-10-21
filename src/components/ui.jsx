@@ -1,4 +1,4 @@
-import { STATS, STAT_KEYS, tierOf, pct, matchup, runLabel } from '../lib/stats'
+import { STATS, STAT_KEYS, SPANS, spanLabel, spanNote, tierOf, pct, matchup, runLabel } from '../lib/stats'
 import { useRoute } from '../lib/hooks'
 
 export const Chevron = () => (
@@ -84,6 +84,19 @@ export function StatTabs({ value, onChange, all = true, label = 'Stat' }) {
   )
 }
 
+export function SpanTabs({ value, onChange }) {
+  return (
+    <div className="tabs ruled" role="group" aria-label="Games window">
+      <span className="tab-label">Window</span>
+      {SPANS.map((s) => (
+        <button key={s} className="tab" aria-pressed={value === s} onClick={() => onChange(s)}>
+          {spanLabel(s)}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export function Ticks({ hits, label }) {
   return (
     <div className="ticks" role="img" aria-label={label}>
@@ -98,11 +111,12 @@ const misses = (hits) => hits.filter((h) => !h).length
 
 // One ranked prop: player, line, last-10 ticks, and the headline number.
 // mode "rate" shows the hit rate; mode "run" shows the current streak.
-export function PropRow({ p, l, mode = 'rate' }) {
-  const tier = tierOf(l.l10.r, l.l10.n)
+export function PropRow({ p, l, mode = 'rate', span = 10 }) {
+  const tier = tierOf(l.w.r, l.w.n)
+  const note = mode === 'rate' ? spanNote(l, span) : null
   const label = `${l.line}+ ${STATS[l.stat].label}`
-  const m = misses(l.hits10)
-  const aria = `Hit ${l.l10.h} of the last ${l.l10.n} games${m ? `, ${m} ${m === 1 ? 'miss' : 'misses'}` : ''}`
+  const m = misses(l.hitsW)
+  const aria = `Hit ${l.w.h} of the last ${l.w.n} games${m ? `, ${m} ${m === 1 ? 'miss' : 'misses'}` : ''}`
   return (
     <a className={`row c-${tier}`} href={`#/player/${p.id}?stat=${l.stat}`}>
       <div>
@@ -110,24 +124,29 @@ export function PropRow({ p, l, mode = 'rate' }) {
         <div className="line">
           <b>{label}</b> · {matchup(p)}
         </div>
-        <Ticks hits={l.hits10} label={aria} />
+        <Ticks hits={l.hitsW} label={aria} />
       </div>
       <div>
         {mode === 'rate' ? (
           <>
             <div className="big disp num">
-              {pct(l.l10.r)}
+              {pct(l.w.r)}
               <small>%</small>
             </div>
             <div className="foot">
-              {l.l10.h}/{l.l10.n} · run {runLabel(l)}
+              {l.w.h}/{l.w.n} · run {runLabel(l)}
             </div>
+            {note && (
+              <div className="foot note-span">
+                {note.label} {pct(note.r)}%
+              </div>
+            )}
           </>
         ) : (
           <>
             <div className="big disp num">{runLabel(l)}</div>
             <div className="foot">
-              straight · {l.l10.h}/{l.l10.n}
+              straight · {l.w.h}/{l.w.n}
             </div>
           </>
         )}

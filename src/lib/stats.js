@@ -18,9 +18,14 @@ const count = (vals, line) => frac(vals.filter((v) => v >= line).length, vals.le
 
 // Everything the app shows about one player, one stat and one line,
 // worked out from the raw game logs (oldest game first, newest last).
-export function ladder(p, stat, line) {
+// span = number of recent games for the headline hit rate; 0 means every game on record.
+export const SPANS = [5, 10, 20, 0]
+export const spanLabel = (s) => (s === 0 ? 'Season' : `L${s}`)
+const spanKey = (s) => (s === 0 ? 'season' : `l${s}`)
+export function ladder(p, stat, line, span = 10) {
   const vals = p.log.map((g) => value(g, stat))
   const l10 = vals.slice(-10)
+  const win = span ? vals.slice(-span) : vals
   let run = 0
   for (let i = vals.length - 1; i >= 0 && vals[i] >= line; i--) run++
   const lastMissIdx = run < vals.length ? vals.length - 1 - run : -1
@@ -29,8 +34,12 @@ export function ladder(p, stat, line) {
     line,
     run,
     lastMiss: lastMissIdx >= 0 ? vals[lastMissIdx] : null,
+    w: count(win, line),
+    hitsW: win.slice(-20).map((v) => v >= line),
+    l5: count(vals.slice(-5), line),
     l10: count(l10, line),
-    l20: count(vals, line),
+    l20: count(vals.slice(-20), line),
+    season: count(vals, line),
     home: count(p.log.filter((g) => g.home).map((g) => value(g, stat)), line),
     away: count(p.log.filter((g) => !g.home).map((g) => value(g, stat)), line),
     hits10: l10.map((v) => v >= line),
@@ -48,25 +57,38 @@ export function relevantLines(p, stat) {
 }
 
 // The highest line this player cleared at least `threshold` of the last 10 games.
-export function bestLine(p, stat, threshold) {
+export function bestLine(p, stat, threshold, span = 10) {
   const lines = [...relevantLines(p, stat)].reverse()
   for (const line of lines) {
-    const l = ladder(p, stat, line)
-    if (l.l10.n >= 10 && l.l10.r >= threshold) return l
+    const l = ladder(p, stat, line, span)
+    const need = span || Math.min(20, l.vals.length)
+    if (l.w.n >= need && l.w.r >= threshold) return l
   }
   return null
 }
 
-function sortProps(list) {
-  return list.sort((a, b) => b.l.l10.r - a.l.l10.r || b.l.run - a.l.run || a.p.name.localeCompare(b.p.name))
+// When another window tells a very different story, say so (e.g. 80% over 10 but 50% over 20).
+export function spanNote(l, span) {
+  let best = null
+  for (const s of SPANS) {
+    if (s === span || (s === 0 && l.vals.length <= 20)) continue
+    const f = l[spanKey(s)]
+    const d = Math.abs(f.r - l.w.r)
+    if (d >= 0.2 && (!best || d > best.d)) best = { d, label: spanLabel(s), r: f.r }
+  }
+  return best
 }
 
-export function allProps(threshold, statFilter = 'all') {
+function sortProps(list) {
+  return list.sort((a, b) => b.l.w.r - a.l.w.r || b.l.run - a.l.run || a.p.name.localeCompare(b.p.name))
+}
+
+export function allProps(threshold, statFilter = 'all', span = 10) {
   const keys = statFilter === 'all' ? STAT_KEYS : [statFilter]
   const out = []
   for (const p of DATA.players) {
     for (const s of keys) {
-      const l = bestLine(p, s, threshold)
+      const l = bestLine(p, s, threshold, span)
       if (l) out.push({ p, l })
     }
   }

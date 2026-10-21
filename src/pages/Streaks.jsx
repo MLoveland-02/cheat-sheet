@@ -11,7 +11,7 @@ export default function Streaks() {
         <div className="hero-num disp">{list.length}</div>
         <div>
           <div className="hero-title">props on a run of 5 or more</div>
-          <div className="hero-sub">Counted back through all 20 games, not capped at 5 or 10.</div>
+          <div className="hero-sub">Counted back through every game on record, not capped at a fixed window.</div>
         </div>
       </div>
       <StatTabs value={stat} onChange={setStat} />

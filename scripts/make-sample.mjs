@@ -1,4 +1,4 @@
-// Generates src/data/sample.json: fictional players with 20 game logs each.
+// Generates src/data/sample.json: fictional players with 40 game logs each.
 // The real data pipeline will write a file with exactly this shape,
 // so the app never needs to change when real data arrives.
 import { writeFileSync } from 'node:fs'
@@ -11,6 +11,7 @@ function mulberry32(a) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
 }
+const N = 40
 const rng = mulberry32(20261020)
 const gauss = () => {
   const u = Math.max(rng(), 1e-9), v = rng()
@@ -59,18 +60,21 @@ const oppPool = ['ATL', 'CHI', 'CLE', 'HOU', 'IND', 'MEM', 'NOP', 'ORL', 'POR', 
 // Planted stories so the sample slate has interesting cases.
 // set = exact value at index, atLeast = lift values from index to the end.
 const planted = {
-  't-vance': [{ stat: 'reb', from: 0, atLeast: 8 }],
-  'k-lindqvist': [{ stat: 'ast', from: 13, atLeast: 6 }, { stat: 'ast', set: { 12: 4 } }, { stat: 'ast', from: 10, atLeast: 6, skip: [12] }],
-  'd-reyes': [{ stat: 'pts', from: 14, atLeast: 20 }, { stat: 'pts', set: { 13: 18 } }, { stat: 'pts', from: 10, atLeast: 20, skip: [13] }],
-  'r-castellano': [{ stat: 'pra', from: 10, atLeast: 35, skip: [11, 14] }, { stat: 'pra', set: { 11: 32, 14: 33 } }],
-  'a-brandt': [{ stat: 'tpm', from: 10, atLeast: 3, skip: [11, 15] }, { stat: 'tpm', set: { 11: 2, 15: 1 } }],
+  // Vance has an old run of 28, longer than any fixed window would show.
+  't-vance': [{ stat: 'reb', from: 12, atLeast: 8 }],
+  'k-lindqvist': [{ stat: 'ast', from: 33, atLeast: 6 }, { stat: 'ast', set: { 32: 4 } }, { stat: 'ast', from: 30, atLeast: 6, skip: [32] }],
+  'd-reyes': [{ stat: 'pts', from: 34, atLeast: 20 }, { stat: 'pts', set: { 33: 18 } }, { stat: 'pts', from: 30, atLeast: 20, skip: [33] }],
+  'r-castellano': [{ stat: 'pra', from: 30, atLeast: 35, skip: [31, 34] }, { stat: 'pra', set: { 31: 32, 34: 33 } }, { stat: 'ast', from: 14, atLeast: 6 }],
+  'a-brandt': [{ stat: 'tpm', from: 30, atLeast: 3, skip: [31, 35] }, { stat: 'tpm', set: { 31: 2, 35: 1 } }],
+  // Strong over the last 10, weak over the last 20: the window matters.
+  's-duran': [{ stat: 'ast', from: 30, atLeast: 6 }, { stat: 'ast', set: { 22: 3, 24: 4, 26: 3, 27: 4, 28: 2 } }],
 }
 
 function applyPlanted(def, log) {
   const rules = planted[def.id] || []
   for (const r of rules) {
     if (r.atLeast != null) {
-      for (let i = r.from; i < 20; i++) {
+      for (let i = r.from; i < N; i++) {
         if (r.skip && r.skip.includes(i)) continue
         const bump = Math.floor(rng() * 3)
         if (r.stat === 'pra') {
@@ -97,7 +101,7 @@ function applyPlanted(def, log) {
 
 const players = defs.map((d) => {
   const log = []
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < N; i++) {
     const home = i % 2 === 0
     const ptsMean = d.ptsHome != null ? (home ? d.ptsHome : d.ptsAway) : d.pts[0]
     log.push({

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Screen, Legal, StatTabs, PropRow, TierKey, Arrow } from '../components/ui'
+import { Screen, Legal, StatTabs, SpanTabs, PropRow, TierKey, Arrow } from '../components/ui'
 import { DATA, TIERS, allProps } from '../lib/stats'
 
 const SHOW = 5
@@ -7,10 +7,12 @@ const SHOW = 5
 export default function Tonight() {
   const [tier, setTier] = useState(0.8)
   const [stat, setStat] = useState('all')
+  const [span, setSpan] = useState(10)
   const [open, setOpen] = useState(false)
+  const total = DATA.players[0].log.length
 
-  const counts = Object.fromEntries(TIERS.map((t) => [t, allProps(t, stat).length]))
-  const list = allProps(tier, stat)
+  const counts = Object.fromEntries(TIERS.map((t) => [t, allProps(t, stat, span).length]))
+  const list = allProps(tier, stat, span)
   const shown = open ? list : list.slice(0, SHOW)
   const rest = list.length - shown.length
 
@@ -20,9 +22,11 @@ export default function Tonight() {
         <div className="hero-num disp">{list.length}</div>
         <div>
           <div className="hero-title">props landing {Math.round(tier * 100)}% or better</div>
-          <div className="hero-sub">Last 10 games. {DATA.games.length} games in the sample slate.</div>
+          <div className="hero-sub">{span === 0 ? `Whole season, ${total} games.` : `Last ${span} games.`} {DATA.games.length} games on the sample slate.</div>
         </div>
       </div>
+
+      <SpanTabs value={span} onChange={(s) => { setSpan(s); setOpen(false) }} />
 
       <div className="tiers" role="group" aria-label="Minimum hit rate">
         {TIERS.map((t) => (
@@ -40,7 +44,7 @@ export default function Tonight() {
       ) : (
         <div className="rows">
           {shown.map(({ p, l }) => (
-            <PropRow key={`${p.id}-${l.stat}`} p={p} l={l} />
+            <PropRow key={`${p.id}-${l.stat}`} p={p} l={l} span={span} />
           ))}
         </div>
       )}
