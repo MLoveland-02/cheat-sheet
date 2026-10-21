@@ -228,12 +228,14 @@ export function infoPlayer(id) {
   const b = BENCH.find((p) => p.id === id)
   if (!b || !b.log?.length) return null
   const next = DATA.upcoming?.[b.team] || null
-  return { ...b, bench: true, opp: next?.opp || null, home: next?.home, next }
+  const last = b.log.slice(-10)
+  const minutes = Math.round((last.reduce((a, g) => a + g.min, 0) / last.length) * 10) / 10
+  return { ...b, bench: true, opp: next?.opp || null, home: next?.home, gameId: next?.id || null, minutes, restDays: null, next }
 }
 
 // { date, opp, home, time } for the player's next game, or null if none is known.
 export function nextGame(p) {
   if (p.next) return p.next
   const g = DATA.games.find((x) => x.id === p.gameId)
-  return g ? { date: DATA.slateDate, opp: p.opp, home: p.home, time: g.time } : null
+  return g ? { id: g.id, date: DATA.slateDate, opp: p.opp, home: p.home, time: g.time, start: g.start } : null
 }

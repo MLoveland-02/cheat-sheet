@@ -23,7 +23,7 @@ export default function Oddities() {
                 <div>
                   <span className={`odd-tag ${f.dir}`}>{f.dir === 'up' ? 'Out of nowhere' : 'Rough night'} · {f.actual} {unit(f.stat, f.actual)}</span>
                   <InfoButton p={infoPlayer(f.id)} />
-                  <p className="odd-line">{oneLiner(f)}</p>
+                  <p className="odd-line">{infoPlayer(f.id) ? <a className="stretch" href={`#/player/${f.id}`}>{oneLiner(f)}</a> : oneLiner(f)}</p>
                   <div className="small muted">{detail(f)}</div>
                 </div>
               </div>

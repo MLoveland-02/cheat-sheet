@@ -21,7 +21,7 @@ const OUT = new URL('../src/data/live.json', import.meta.url)
 mkdirSync(CACHE, { recursive: true })
 
 const MIN_GAMES = 10 // need at least this many games on record
-const MIN_MINUTES = 18 // average over the last 10 games; below this, props are rare
+const MIN_MINUTES = 12 // average over the last 10 games. Low on purpose: bench players matter.
 const MAX_LOG = 120 // most recent games kept per player
 const CONCURRENCY = 6
 const RESULTS = new URL('../src/data/results.json', import.meta.url)
@@ -184,8 +184,8 @@ for (let add = 0; add <= 8; add++) {
   }
   for (const g of day) {
     const time = `${etTime(g.date)} ET`
-    upcoming[g.home.tri] ||= { date: d, opp: g.away.tri, home: true, time, start: g.date }
-    upcoming[g.away.tri] ||= { date: d, opp: g.home.tri, home: false, time, start: g.date }
+    upcoming[g.home.tri] ||= { id: g.id, date: d, opp: g.away.tri, home: true, time, start: g.date }
+    upcoming[g.away.tri] ||= { id: g.id, date: d, opp: g.home.tri, home: false, time, start: g.date }
   }
 }
 console.log(`  next game known for ${Object.keys(upcoming).length} teams`)

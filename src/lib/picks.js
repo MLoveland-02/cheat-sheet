@@ -1,4 +1,4 @@
-import { STATS, DATA } from './stats'
+import { STATS, DATA, nextGame } from './stats'
 
 // scripts/fetch-nba.mjs keeps final box scores in src/data/results.json (last 3 weeks).
 const resultFiles = import.meta.glob('../data/results.json', { eager: true })
@@ -26,9 +26,10 @@ export function gradePick(k, results = RESULTS, now = Date.now()) {
 }
 
 export function makePick(p, stat, line) {
-  const g = DATA.games.find((x) => x.id === p.gameId)
+  const n = nextGame(p) // works for tonight's players and for bench players with a later game
   return {
-    playerId: p.id, name: p.name, photo: p.photo || null, team: p.team, opp: p.opp, home: p.home,
-    stat, line, slateDate: DATA.slateDate, gameId: p.gameId, start: g?.start || `${DATA.slateDate}T23:00Z`,
+    playerId: p.id, name: p.name, photo: p.photo || null, team: p.team, opp: n?.opp ?? p.opp, home: n?.home ?? p.home,
+    stat, line, slateDate: n?.date || DATA.slateDate, gameId: n?.id || p.gameId || null,
+    start: n?.start || `${n?.date || DATA.slateDate}T23:00Z`,
   }
 }

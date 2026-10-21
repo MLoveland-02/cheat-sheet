@@ -349,13 +349,9 @@ export function PlayerInfo({ p, onClose }) {
             <ul className="info-list">
               {streaks.map((l) => (
                 <li key={l.stat}>
-                  {p.bench ? (
-                    <span><b>{l.line}+ {STATS[l.stat].label}</b> · {runLabel(l)} straight <span className="muted">(avg {l.avg})</span></span>
-                  ) : (
-                    <a href={`#/player/${p.id}?stat=${l.stat}`} onClick={onClose}>
-                      <b>{l.line}+ {STATS[l.stat].label}</b> · {runLabel(l)} straight <span className="muted">(avg {l.avg})</span>
-                    </a>
-                  )}
+                  <a href={`#/player/${p.id}?stat=${l.stat}`} onClick={onClose}>
+                    <b>{l.line}+ {STATS[l.stat].label}</b> · {runLabel(l)} straight <span className="muted">(avg {l.avg})</span>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -363,11 +359,9 @@ export function PlayerInfo({ p, onClose }) {
             <div className="small muted">No live streaks of 3 or more games.</div>
           )}
         </section>
-        {!p.bench && (
-          <a className="info-link" href={`#/player/${p.id}`} onClick={onClose}>
-            Full breakdown <Arrow />
-          </a>
-        )}
+        <a className="info-link" href={`#/player/${p.id}`} onClick={onClose}>
+          Full breakdown <Arrow />
+        </a>
       </div>
     </Sheet>
   )

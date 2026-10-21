@@ -1,10 +1,18 @@
 import { Screen, StatTabs, Arrow, Avatar, InfoButton } from '../components/ui'
-import { DATA, STATS, avgOf, bestLine, ladder, relevantLines, tierOf, pct, insight, playerNotes, runLabel } from '../lib/stats'
+import { DATA, STATS, infoPlayer, nextGame, avgOf, bestLine, ladder, relevantLines, tierOf, pct, insight, playerNotes, runLabel } from '../lib/stats'
 import { useState } from 'react'
 import { usePicks } from '../lib/hooks'
 import { teamColor, teamLogo } from '../lib/teams'
 import { SHOW_IMAGES } from '../lib/config'
 import { makePick, pickId, isLocked } from '../lib/picks'
+
+function nextLabel(p) {
+  const n = nextGame(p)
+  if (!n) return 'No game found in the next week'
+  const tonight = n.date === DATA.slateDate
+  const day = tonight ? 'Tonight' : `Next: ${new Date(`${n.date}T12:00:00`).toLocaleDateString([], { weekday: 'short' })}`
+  return `${day} ${n.home ? `vs ${n.opp}, home` : `@ ${n.opp}, away`}`
+}
 
 function Badge({ tri, style }) {
   const [ok, setOk] = useState(false)
@@ -28,7 +36,7 @@ function Cell({ f, tier, extra = '' }) {
 }
 
 export default function Player({ id, stat }) {
-  const p = DATA.players.find((x) => x.id === id)
+  const p = infoPlayer(id)
   const { picks, add, remove } = usePicks()
   const [sel, setSel] = useState(null)
   if (!p) {
@@ -56,19 +64,19 @@ export default function Player({ id, stat }) {
 
   return (
     <Screen
-      back={{ href: '#/tonight', label: "Tonight's hits" }}
+      back={p.bench ? { href: '#/oddities', label: 'Oddities' } : { href: '#/tonight', label: "Tonight's hits" }}
     >
       <div style={{ padding: '16px 0 12px' }}>
         <div className="ph-top">
           <Avatar p={p} size={72} />
           <div>
             <div style={{ fontSize: 15, fontWeight: 600 }}>{[p.team, p.pos].filter(Boolean).join(' · ')}</div>
-            <div className="small muted" style={{ marginTop: 2 }}>Tonight {p.home ? `vs ${p.opp}, home` : `@ ${p.opp}, away`}<InfoButton p={p} /></div>
+            <div className="small muted" style={{ marginTop: 2 }}>{nextLabel(p)}<InfoButton p={p} /></div>
           </div>
         </div>
         <h1 className="disp" style={{ fontSize: 64, margin: 0, textTransform: 'uppercase' }}>{p.name}</h1>
         <div className="small muted" style={{ marginTop: 10 }}>
-          {[`${p.minutes} min average`, p.restDays == null ? null : p.restDays === 0 ? 'Back-to-back' : `${p.restDays} ${p.restDays === 1 ? 'day' : 'days'} rest`].filter(Boolean).join(' · ')}
+          {[p.minutes != null ? `${p.minutes} min average` : null, p.restDays == null ? null : p.restDays === 0 ? 'Back-to-back' : `${p.restDays} ${p.restDays === 1 ? 'day' : 'days'} rest`].filter(Boolean).join(' · ')}
         </div>
         {p.injury && <div className="injury">Injury report: {p.injury}</div>}
       </div>

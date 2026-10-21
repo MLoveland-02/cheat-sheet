@@ -44,6 +44,7 @@ git add src/data/live.json && git commit -m "Update data" && git push
 - `npm run career` (or the "Build career records" workflow, run by hand) writes `src/data/career.json`: career totals against each opponent, used by the "i" panel on the Players tab. Re-running only fetches players still missing.
 - The daily data job also keeps `src/data/results.json` (final box scores from the last 3 weeks). Pick slips are stored on the user's device (`cs.picks`) and graded against that file. Picks lock at tip-off.
 
+- Players averaging 12+ minutes are included (`MIN_MINUTES` in `scripts/fetch-nba.mjs`), so bench players show up. Players flagged on Oddities but not on tonight's slate get a full page from `src/data/bench.json`, with their next game taken from the schedule lookahead in `live.json`.
 - Oddities tab: the daily job compares every box-score line with the player's previous 20 games and writes the out-of-character ones (big nights from quiet players, stinkers from stars) to `src/data/freaks.json`. The one-liners are written in `src/lib/freaks.js`.
 
 ## Photos and badges
