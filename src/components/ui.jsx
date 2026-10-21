@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { SHOW_IMAGES } from '../lib/config'
 import { STATS, STAT_KEYS, SPANS, RELS, relLabel, spanLabel, spanNote, tierOf, pct, matchup, runLabel, vsOpponent, streaksFor, nextGame, DATA } from '../lib/stats'
 import { useRoute } from '../lib/hooks'
@@ -226,11 +227,14 @@ export function PropRow({ p, l, mode = 'rate', span = 10 }) {
   const m = misses(l.hitsW)
   const aria = `Hit ${l.w.h} of the last ${l.w.n} games${m ? `, ${m} ${m === 1 ? 'miss' : 'misses'}` : ''}`
   return (
-    <a className={`row c-${tier}`} href={`#/player/${p.id}?stat=${l.stat}`}>
+    <div className={`row c-${tier}`}>
       <div className="who">
         <Avatar p={p} />
         <div className="who-t">
-          <div className="name">{p.name}</div>
+          <div className="name">
+            <a className="stretch" href={`#/player/${p.id}?stat=${l.stat}`}>{p.name}</a>
+            <InfoButton p={p} />
+          </div>
           <div className="line">
             <b>{label}</b> · avg {l.avg} · {matchup(p)}
           </div>
@@ -262,7 +266,7 @@ export function PropRow({ p, l, mode = 'rate', span = 10 }) {
           </>
         )}
       </div>
-    </a>
+    </div>
   )
 }
 
@@ -284,6 +288,19 @@ export function TierKey() {
         </span>
       ))}
     </div>
+  )
+}
+
+// The small "i" that opens a player's info sheet. Only renders for players on the current slate.
+export function InfoButton({ p }) {
+  const [open, setOpen] = useState(false)
+  const close = useCallback(() => setOpen(false), [])
+  if (!p) return null
+  return (
+    <>
+      <button className="i-btn" onClick={() => setOpen(true)} aria-label={`More about ${p.name}`} aria-haspopup="dialog">i</button>
+      {open && createPortal(<PlayerInfo p={p} onClose={close} />, document.body)}
+    </>
   )
 }
 

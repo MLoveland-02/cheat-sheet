@@ -1,4 +1,4 @@
-import { Screen, Legal, Avatar } from '../components/ui'
+import { Screen, Legal, Avatar, InfoButton } from '../components/ui'
 import { DATA, STAT_KEYS, STATS, bestLine, tierOf, pct } from '../lib/stats'
 
 function strongest(p) {
@@ -28,10 +28,13 @@ export default function Games() {
               const b = strongest(p)
               const tier = b ? tierOf(b.l10.r, b.l10.n) : 'low'
               return (
-                <a key={p.id} className={`mini c-${tier}`} href={`#/player/${p.id}?stat=${b ? b.stat : 'pts'}`}>
+                <div key={p.id} className={`mini c-${tier}`}>
                   <Avatar p={p} size={40} />
                   <div>
-                    <div className="a">{p.name}</div>
+                    <div className="a">
+                      <a className="stretch" href={`#/player/${p.id}?stat=${b ? b.stat : 'pts'}`}>{p.name}</a>
+                      <InfoButton p={p} />
+                    </div>
                     <div className="b">
                       {b ? `${b.line}+ ${STATS[b.stat].label} · ${b.l10.h}/${b.l10.n}` : 'Nothing at 60%+'}
                       {p.injury ? ` · ${p.injury}` : ''}
@@ -39,7 +42,7 @@ export default function Games() {
                     </div>
                   </div>
                   <div className="v disp num">{b ? pct(b.l10.r) : '–'}</div>
-                </a>
+                </div>
               )
             })}
           </section>

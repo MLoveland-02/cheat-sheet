@@ -1,5 +1,5 @@
-import { useState, useCallback } from 'react'
-import { Screen, Legal, Avatar, PlayerInfo } from '../components/ui'
+import { useState } from 'react'
+import { Screen, Legal, Avatar, InfoButton } from '../components/ui'
 import { DATA, STAT_KEYS, STATS, bestLine, tierOf, pct, matchup } from '../lib/stats'
 
 // A player's single strongest prop across all stats, for the list.
@@ -14,8 +14,6 @@ function strongest(p) {
 
 export default function Players() {
   const [q, setQ] = useState('')
-  const [info, setInfo] = useState(null)
-  const closeInfo = useCallback(() => setInfo(null), [])
   const needle = q.trim().toLowerCase()
   const list = [...DATA.players]
     .filter((p) => !needle || `${p.name} ${p.team}`.toLowerCase().includes(needle))
@@ -43,7 +41,7 @@ export default function Players() {
               <div>
                 <div className="a">
                   <a className="stretch" href={`#/player/${p.id}?stat=${b ? b.stat : 'pts'}`}>{p.name}</a>
-                  <button className="i-btn" onClick={() => setInfo(p)} aria-label={`More about ${p.name}`}>i</button>
+                  <InfoButton p={p} />
                 </div>
                 <div className="b">
                   {[matchup(p), p.pos].filter(Boolean).join(' · ')}
@@ -55,7 +53,6 @@ export default function Players() {
           )
         })}
       </div>
-      {info && <PlayerInfo p={info} onClose={closeInfo} />}
       <Legal />
     </Screen>
   )

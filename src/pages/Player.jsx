@@ -1,4 +1,4 @@
-import { Screen, StatTabs, Arrow, Avatar } from '../components/ui'
+import { Screen, StatTabs, Arrow, Avatar, InfoButton } from '../components/ui'
 import { DATA, STATS, avgOf, bestLine, ladder, relevantLines, tierOf, pct, insight, playerNotes, runLabel } from '../lib/stats'
 import { useState } from 'react'
 import { usePicks } from '../lib/hooks'
@@ -63,7 +63,7 @@ export default function Player({ id, stat }) {
           <Avatar p={p} size={72} />
           <div>
             <div style={{ fontSize: 15, fontWeight: 600 }}>{[p.team, p.pos].filter(Boolean).join(' · ')}</div>
-            <div className="small muted" style={{ marginTop: 2 }}>Tonight {p.home ? `vs ${p.opp}, home` : `@ ${p.opp}, away`}</div>
+            <div className="small muted" style={{ marginTop: 2 }}>Tonight {p.home ? `vs ${p.opp}, home` : `@ ${p.opp}, away`}<InfoButton p={p} /></div>
           </div>
         </div>
         <h1 className="disp" style={{ fontSize: 64, margin: 0, textTransform: 'uppercase' }}>{p.name}</h1>
