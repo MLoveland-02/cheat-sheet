@@ -81,6 +81,8 @@ export const Legal = ({ children }) => (
     <a href="#/legal/terms" style={{ textDecoration: 'underline', textUnderlineOffset: 2 }}>Terms</a>
     {' · '}
     <a href="#/legal/privacy" style={{ textDecoration: 'underline', textUnderlineOffset: 2 }}>Privacy</a>
+    {' · '}
+    <a href="#/install" style={{ textDecoration: 'underline', textUnderlineOffset: 2 }}>Add to home screen</a>
   </p>
 )
 

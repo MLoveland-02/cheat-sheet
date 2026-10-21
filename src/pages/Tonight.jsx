@@ -1,3 +1,4 @@
+import InstallHint from '../components/InstallHint'
 import { useState } from 'react'
 import { Screen, Legal, StatTabs, SpanTabs, RelTabs, RoleTabs, Filters, PropRow, TierKey, Arrow } from '../components/ui'
 import { DATA, TIERS, allProps, relLabel, roleLabel, updatedLabel } from '../lib/stats'
@@ -24,6 +25,7 @@ export default function Tonight() {
   const earlySeason = played.length > 0 && played[played.length >> 1] < 10
   return (
     <Screen right={`NBA · ${updatedLabel()}`}>
+      <InstallHint />
       <div className="hero">
         <div className="hero-num disp">{list.length}</div>
         <div>
