@@ -53,7 +53,7 @@ export default function Player({ id, stat }) {
           {[p.team, p.pos].filter(Boolean).join(' · ')} · Tonight {p.home ? `vs ${p.opp}, home` : `@ ${p.opp}, away`}
         </div>
         <div className="small muted" style={{ marginTop: 2 }}>
-          {p.minutes} min average · {p.restDays === 0 ? 'Back-to-back' : `${p.restDays} ${p.restDays === 1 ? 'day' : 'days'} rest`}
+          {[`${p.minutes} min average`, p.restDays == null ? null : p.restDays === 0 ? 'Back-to-back' : `${p.restDays} ${p.restDays === 1 ? 'day' : 'days'} rest`].filter(Boolean).join(' · ')}
         </div>
         {p.injury && <div className="injury">Injury report: {p.injury}</div>}
       </div>

@@ -153,7 +153,7 @@ candidates.forEach((a, i) => {
     home: t.home,
     opp: t.opp,
     minutes: Math.round(avgMin * 10) / 10,
-    restDays: Math.max(0, gap - 1),
+    restDays: gap > 7 ? null : Math.max(0, gap - 1), // null early in the season, when the last game was months ago
     injury: a.injury,
     log: rows.slice(-MAX_LOG),
   })

@@ -5,7 +5,7 @@ import { DATA, TIERS, allProps } from '../lib/stats'
 const SHOW = 5
 
 export default function Tonight() {
-  const [tier, setTier] = useState(0.8)
+  const [tier, setTier] = useState(0.9)
   const [stat, setStat] = useState('all')
   const [span, setSpan] = useState(10)
   const [open, setOpen] = useState(false)
