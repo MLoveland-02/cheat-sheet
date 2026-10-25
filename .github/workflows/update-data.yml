@@ -1,13 +1,16 @@
 name: Update data
 
-# Two runs a day (UTC): 06:00 (about 8am Swiss time) picks up the final box scores
-# of the night's games; 22:00 (6pm US Eastern) refreshes injuries and lineups just
-# before tip-off. Can also be started by hand (Actions tab, Update data, Run workflow).
+# GitHub delays or skips scheduled runs at busy times (especially on the hour), so
+# these use odd minutes and start early. 04:43 and 06:43 UTC (about 6am-8am Swiss
+# time) pick up the final box scores; 21:43 UTC refreshes injuries and lineups
+# before tip-off. Extra runs are harmless: nothing is committed if data is unchanged.
+# Can also be started by hand (Actions tab, Update data, Run workflow).
 # Fetches fresh stats and pushes them, which makes Cloudflare redeploy the site.
 on:
   schedule:
-    - cron: '0 6 * * *'
-    - cron: '0 22 * * *'
+    - cron: '43 4 * * *'
+    - cron: '43 6 * * *'
+    - cron: '43 21 * * *'
   workflow_dispatch:
 
 permissions:
